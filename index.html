@@ -42,10 +42,34 @@ body{height:100dvh;width:100%;grid-template-rows:auto auto minmax(0,1fr) auto;pa
 .actions[hidden]{display:none}
 #chapelControls button:only-child{grid-column:1/-1}
 @media(max-height:500px){#chapelControls{grid-template-columns:1.2fr 1fr 1fr}}
-</style></head><body><header id="hud"><div class="brand">FIELD OPS <b>SHADOW DISTRICT</b></div><div class="topbuttons"><button id="again" hidden>Play again</button><button class="icon" id="sound" aria-label="Toggle sound">♪</button><button class="icon" id="pause" aria-label="Pause game">Ⅱ</button></div><div class="metrics"><div class="metric"><small>HEALTH</small><b id="hp">100</b></div><div class="metric"><small>SPIES</small><b id="count">0 / 12</b></div><div class="metric"><small>CIVILIANS</small><b id="civilCount">0 / 36</b></div><div class="metric"><small>AMMO</small><b id="ammo">12 / 12</b></div></div></header><div id="hint">Identify first. Protect civilians.</div><main id="stage"><canvas id="game" aria-label="Top down spy hunt game"></canvas><div id="toast"></div><div id="chapelHeading" hidden>Shadow District · Church</div><button id="chapelPrompt" hidden>Enter church</button>
+#stationLayer{position:absolute;inset:0;z-index:2;pointer-events:none}
+#stationLayer[hidden],#stationArt[hidden]{display:none}
+#stationLayer button{position:absolute;transform:translate(-50%,-50%);color:transparent;background:transparent;border:0;border-radius:5px;padding:0;pointer-events:auto;touch-action:manipulation}
+#stationLayer button:hover,#stationLayer button:focus-visible{outline:2px solid #ffde98;background:#ffd17525}
+#stationArt{height:clamp(65px,21vh,148px);margin:0 auto 8px;text-align:center}
+#dewBubble{position:absolute;z-index:3;transform:translate(-50%,-100%);max-width:min(198px,calc(100% - 12px));width:max-content;padding:6px 9px;border-radius:10px;background:#f5e7cb;color:#31252a;border:1px solid #75604a;font:600 12px/1.25 system-ui;pointer-events:none}
+#dewBubble[hidden]{display:none}#dewBubble::after{content:'';position:absolute;top:100%;left:50%;border:6px solid transparent;border-top-color:#f5e7cb}
+#dewPianoKeys{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:3px;background:#473239;padding:5px;border:1px solid #ac8770;border-radius:9px;max-width:97%;box-shadow:0 5px 14px #0009}
+#dewPianoKeys[hidden]{display:none}
+#dewPianoKeys button{height:44px;width:clamp(28px,8vw,46px);min-width:0;border-radius:3px;background:#f4dfb9;border:1px solid #8b715c;color:#332336;font-weight:700;font-size:12px;padding:0}
+#dewPianoKeys button:active,#dewPianoKeys button[data-sounding]{background:#ceaa7d}
+#dewPianoKeys button:focus-visible{outline:2px solid #fff4c8}
+#priestBubble,#priestReply{position:absolute;z-index:4;border:1px solid #87725a;border-radius:12px;padding:6px 9px;font:600 clamp(11px,2.8vw,13px)/1.25 system-ui;box-shadow:0 2px 10px #1b11196b;pointer-events:none;overflow-wrap:anywhere}
+#priestBubble{background:#f8ead1;color:#332628;white-space:pre-line}
+#priestBubble::after{content:'';position:absolute;left:100%;top:15px;border:5px solid transparent;border-left-color:#f8ead1}
+#priestReply{background:#dbece6;color:#243e40;transform:translate(-50%,-100%);width:max-content}
+#priestReply::after{content:'';position:absolute;left:calc(50% - 5px);top:100%;border:5px solid transparent;border-top-color:#dbece6}
+#priestReply[data-below]{transform:translateX(-50%)}
+#priestReply[data-below]::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#dbece6}
+#priestReplies{position:absolute;z-index:5;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:6px;width:max-content;max-width:95%}
+#priestReplies button{min-height:43px;background:#493830;color:#ffebca;border:1px solid #c79966;border-radius:11px;padding:4px 8px;font-size:12px;font-weight:700}
+#priestReplies button:focus-visible{outline:2px solid #ffe1a6}
+#priestBubble[hidden],#priestReply[hidden],#priestReplies[hidden]{display:none}
+@media(max-height:460px){#priestBubble,#priestReply{font-size:11px;padding:4px 6px}#priestReplies button{min-height:39px}}
+</style></head><body><header id="hud"><div class="brand">FIELD OPS <b>SHADOW DISTRICT</b></div><div class="topbuttons"><button id="again" hidden>Play again</button><button class="icon" id="sound" aria-label="Toggle sound">♪</button><button class="icon" id="pause" aria-label="Pause game">Ⅱ</button></div><div class="metrics"><div class="metric"><small>HEALTH</small><b id="hp">100</b></div><div class="metric"><small>SPIES</small><b id="count">0 / 12</b></div><div class="metric"><small>CIVILIANS</small><b id="civilCount">0 / 36</b></div><div class="metric"><small>AMMO</small><b id="ammo">12 / 12</b></div></div></header><div id="hint">Identify first. Protect civilians.</div><main id="stage"><canvas id="game" aria-label="Top down spy hunt game"></canvas><div id="toast"></div><div id="chapelHeading" hidden>Saint Andrew’s Church</div><div id="priestBubble" role="status" aria-live="polite" aria-label="Priest" hidden></div><div id="priestReply" role="status" aria-live="polite" aria-label="You" hidden></div><div id="priestReplies" role="group" aria-label="Reply to the priest" hidden></div><div id="dewPianoKeys" role="group" aria-label="Dew Drop piano keys" hidden></div><div id="dewBubble" role="status" aria-live="polite" hidden></div><div id="stationLayer" role="group" aria-label="Stations of the Cross" hidden></div><button id="chapelPrompt" hidden>Enter church</button>
 <div id="chapelDialog" role="dialog" aria-modal="true" aria-labelledby="chapelTitle" hidden>
- <div id="chapelCard"><h2 id="chapelTitle" tabindex="-1"></h2><p id="chapelCopy"></p><div id="chapelChoices"></div><div id="chapelButtons"></div></div>
-</div></main><div id="controls"><div id="stick" aria-label="Eight-direction movement pad"><i>↖</i><i>↑</i><i>↗</i><i>←</i><i>STOP</i><i>→</i><i>↙</i><i>↓</i><i>↘</i></div><div id="radarBox"><canvas id="radarCanvas" width="144" height="144" aria-label="District radar"></canvas>DISTRICT RADAR</div><div class="actions"><button class="action" id="scan"><span>◎</span>SCAN</button><button class="action fire" id="fire"><span>⌖</span>FIRE</button><button id="reload">↻ RELOAD · R</button><button id="grenade" aria-label="Throw grenade, unlimited"><span>◉ ∞</span>GRENADE <small>· G</small></button></div><div id="chapelControls" hidden><button id="chapelAction" type="button">Explore the church</button><button id="chapelExit" type="button">Back to street</button><button id="chapelEdit" type="button">Edit dedications</button></div></div><div id="overlay"><div class="panel" id="panel"></div></div><script>
+ <div id="chapelCard"><h2 id="chapelTitle" tabindex="-1"></h2><p id="chapelCopy"></p><div id="stationArt" hidden></div><div id="chapelChoices"></div><div id="chapelButtons"></div></div>
+</div></main><div id="controls"><div id="stick" aria-label="Eight-direction movement pad"><i>↖</i><i>↑</i><i>↗</i><i>←</i><i>STOP</i><i>→</i><i>↙</i><i>↓</i><i>↘</i></div><div id="radarBox"><canvas id="radarCanvas" width="144" height="144" aria-label="District radar"></canvas>DISTRICT RADAR</div><div class="actions"><button class="action" id="scan"><span>◎</span>SCAN</button><button class="action fire" id="fire"><span>⌖</span>FIRE</button><button id="reload">↻ RELOAD · R</button><button id="grenade" aria-label="Throw grenade, unlimited"><span>◉ ∞</span>GRENADE <small>· G</small></button></div><div id="chapelControls" hidden><button id="chapelAction" type="button">Explore the church</button><button id="chapelExit" type="button">Back to street</button><button id="chapelEdit" type="button">Edit dedications</button><button id="missionView" type="button" hidden>Mission view</button></div></div><div id="overlay"><div class="panel" id="panel"></div></div><script>
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');let W=innerWidth,H=innerHeight,Z=.8,dpr=1,cam={x:0,y:0},state='menu',last=0,time=0,clock=0,muted=false,audio,ambient;
 const WORLD=3360, buildings=[],people=[],particles=[],bullets=[],grenades=[],props=[],blasts=[],keys={},input={x:0,y:0,fire:false,scan:false},P={x:210,y:380,a:0,hp:100,ammo:12,cool:0,reload:0,step:0},exit={x:3170,y:3170};let found=0,innocent=0,score=0,best=0,shake=0,scanPulse=0,toastTimer=0,mission=0,mouse=null;
@@ -54,8 +78,8 @@ function resize(){W=$('stage').clientWidth;H=$('stage').clientHeight;Z=W<600?.72
 let seed=921;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 const cols=Array.from({length:7},(_,i)=>300+i*420),rows=Array.from({length:7},(_,i)=>220+i*440);for(let j=0;j<rows.length;j++)for(let i=0;i<cols.length;i++){buildings.push({x:cols[i],y:rows[j],w:260,h:300,t:(i+j)%3,sign:['LIBRARY','BOOKSHOP','CAFÉ','BAKERY','PHARMACY','FLORIST'][((i*3+j)%6)],lit:rand()})}
 // A handful of recognisable landmarks, not another repeating strip of shops.
-buildings[0].sign='CAFÉ'; buildings[1].sign='BOOKSHOP'; buildings[7].sign='LIBRARY';
-buildings[8].sign='CHURCH'; buildings[15].sign='OLD CITY JAIL';
+buildings[0].sign='71 REGENT'; buildings[1].sign='BOOKSHOP'; buildings[7].sign='LIBRARY';
+buildings[8].sign='CHURCH'; buildings[15].sign='OLD CITY JAIL'; buildings[2].sign='ROBIN’S DONUTS'; buildings[9].sign='DEW DROP INN';
 const SPY_TOTAL = 12;
 function insideBuilding(person, building) {
  if(building.alley && person.x>building.x+108 && person.x<building.x+164)return false;
@@ -261,7 +285,7 @@ function reload(){if(!chapelActive&&!chapelFade&&state==='playing'&&P.ammo<12&&P
 function target(){let candidates=people.filter(n=>n.alive&&dist(P,n)<510&&sight(P,n));if(mouse)return {a:Math.atan2(mouse.y/Z+cam.y-P.y,mouse.x/Z+cam.x-P.x)};candidates.sort((a,b)=>dist(P,a)-dist(P,b));let n=candidates.find(n=>Math.abs(Math.atan2(Math.sin(Math.atan2(n.y-P.y,n.x-P.x)-P.a),Math.cos(Math.atan2(n.y-P.y,n.x-P.x)-P.a)))<1.35);return n?{a:Math.atan2(n.y-P.y,n.x-P.x),n}:{a:P.a}}
 function shoot(){if(P.cool>0||P.reload>0)return;if(!P.ammo){reload();return}let t=target();P.a=t.a;P.ammo--;P.cool=.24;P.firing=.19;P.flash=.055;shake=1.5;sound('shot');bullets.push({x:P.x+Math.cos(P.a)*22,y:P.y+Math.sin(P.a)*22,vx:Math.cos(P.a)*850,vy:Math.sin(P.a)*850,life:.65,enemy:false});shotFX(P,P.a);hud()}
 
-function initProps(){function add(x,y,kind){let sizes={car:[36,74,6],van:[40,84,7],truck:[44,104,9],bin:[26,38,3],barrel:[26,26,2],crate:[32,32,2],bench:[52,22,3],electrical:[28,36,4]},z=sizes[kind];if(!blocked(x,y,Math.max(z[0],z[1])/2+3))props.push({x,y,w:z[0],h:z[1],hp:z[2],kind,destroyed:false,color:['#465b65','#6b625d','#384e64'][Math.floor(rand()*3)]})}for(let j=0;j<rows.length;j++)for(let i=0;i<cols.length;i++){let x=cols[i],y=rows[j];add(x-132,y+75,['car','van','truck','car'][(i+j*3)%4]);add(x+289,y+143,'bin');add(x-32,y+190,'barrel');add(x+100,y+325,'crate');add(x+180,y+325,'bench');add(x+290,y+250,'electrical')}add(156,550,'bin');add(158,630,'barrel');add(166,580,'crate');initStreetTraffic()}
+function initProps(){function add(x,y,kind){let sizes={car:[36,74,6],van:[40,84,7],truck:[44,104,9],bin:[26,38,3],barrel:[26,26,2],crate:[32,32,2],bench:[52,22,3],electrical:[28,36,4]},z=sizes[kind];if(kind==='crate'){if(!blocked(x,y,Math.max(z[0],z[1])/2+3))rand();return;}if(!blocked(x,y,Math.max(z[0],z[1])/2+3))props.push({x,y,w:z[0],h:z[1],hp:z[2],kind,destroyed:false,color:['#465b65','#6b625d','#384e64'][Math.floor(rand()*3)]})}for(let j=0;j<rows.length;j++)for(let i=0;i<cols.length;i++){let x=cols[i],y=rows[j];add(x-132,y+75,['car','van','truck','car'][(i+j*3)%4]);add(x+289,y+143,'bin');add(x-32,y+190,'barrel');add(x+100,y+325,'crate');add(x+180,y+325,'bench');add(x+290,y+250,'electrical')}add(156,550,'bin');add(158,630,'barrel');add(166,580,'crate');initStreetTraffic()}
 function drawWreck(p){
  const w=p.w,h=p.h,age=clock-p.wreckTime;
  ctx.rotate(p.heading??p.a??(p.direction>0?Math.PI:0));
@@ -586,7 +610,7 @@ function initStreetTraffic(){
 }
 let cafeArrival=null;
 function startCafeArrival(){
- const b=buildings[0], y=b.y+b.h+24;
+ const b=buildings.find(b=>b.sign==='CAFÉ'&&!b.alley)||buildings[2], y=b.y+b.h+24;
  cafeArrival={y,car:{x:b.x-28,y:y-64,w:32,h:64,hp:6,kind:'car',color:'#897267',direction:1},
    guest:{x:b.x-25,y,a:0,color:'#c3a184',alive:true},phase:'drive',at:0,door:{x:b.x+b.w/2,y}};
  const st=cafeArrival;
@@ -679,7 +703,7 @@ function wetStreets(){
  }
 }
 function districtFront(b){
- const [frame,light,icon]=districtFronts[b.sign]||districtFronts['BOOKSHOP'];
+ const [frame,light,icon]=b.sign==='ROBIN’S DONUTS'?['#eecb46','#fff2a3','cup']:b.sign==='DEW DROP INN'?['#5a484c','#ffdda2','piano']:districtFronts[b.sign]||districtFronts['BOOKSHOP'];
  const mid=b.x+b.w/2, y=b.y+b.h;
  if(b.alley){
    for(const side of [-1,1]){
@@ -723,20 +747,22 @@ function churchGlass(x,y){
 }
 function landmarkSign(b,x,y,frame,light){
  const stone=b.sign==='CHURCH', jail=b.sign==='OLD CITY JAIL';
- const width=jail?224:206, height=35, left=x-width/2;
+ const width=(jail||stone)?224:206, height=35, left=x-width/2;
  ctx.fillStyle='#10151eaa';ctx.beginPath();ctx.roundRect(left+3,y+3,width,height,7);ctx.fill();
  ctx.fillStyle=stone?'#d6c8b5':frame;ctx.beginPath();ctx.roundRect(left,y,width,height,6);ctx.fill();
  ctx.strokeStyle=stone?'#fff0d3':light;ctx.lineWidth=1.8;ctx.stroke();
- const ink=stone?'#2d2d36':'#fff3db', sx=left+22, sy=y+17;
+ const ink=stone||b.sign==='ROBIN’S DONUTS'?'#2d2d36':'#fff3db', sx=left+22, sy=y+17;
  ctx.save();ctx.translate(sx,sy);ctx.strokeStyle=ink;ctx.fillStyle=ink;ctx.lineWidth=1.8;
- if(b.sign==='CAFÉ'){ctx.strokeRect(-7,-3,11,9);ctx.beginPath();ctx.arc(4,1,4,-Math.PI/2,Math.PI/2);ctx.moveTo(-9,8);ctx.lineTo(9,8);ctx.moveTo(-3,-6);ctx.quadraticCurveTo(-6,-9,-3,-12);ctx.stroke()}
+ if(b.sign==='ROBIN’S DONUTS'){ctx.beginPath();ctx.arc(0,0,8,0,7);ctx.arc(0,0,2,0,7);ctx.stroke();for(const [u,v] of [[3,-4],[-4,-1],[4,3],[-3,4]])ctx.fillRect(u,v,1.7,1.1);}
+ else if(b.sign==='DEW DROP INN'){ctx.strokeRect(-10,-6,20,12);for(let i=-6;i<9;i+=4){ctx.beginPath();ctx.moveTo(i,-5);ctx.lineTo(i,5);ctx.stroke();}ctx.fillRect(-5,-5,2,6);ctx.fillRect(3,-5,2,6);}
+ else if(b.sign==='CAFÉ'){ctx.strokeRect(-7,-3,11,9);ctx.beginPath();ctx.arc(4,1,4,-Math.PI/2,Math.PI/2);ctx.moveTo(-9,8);ctx.lineTo(9,8);ctx.moveTo(-3,-6);ctx.quadraticCurveTo(-6,-9,-3,-12);ctx.stroke()}
  else if(b.sign==='BAKERY'){ctx.beginPath();ctx.ellipse(0,0,10,6,-.4,0,7);ctx.stroke();for(let i=-4;i<6;i+=4){ctx.beginPath();ctx.moveTo(i,-4);ctx.lineTo(i+2,1);ctx.stroke()}}
  else if(b.sign==='BOOKSHOP'||b.sign==='LIBRARY'){ctx.beginPath();ctx.moveTo(0,8);ctx.quadraticCurveTo(-5,4,-10,6);ctx.lineTo(-10,-6);ctx.quadraticCurveTo(-4,-8,0,-4);ctx.quadraticCurveTo(4,-8,10,-6);ctx.lineTo(10,6);ctx.quadraticCurveTo(5,4,0,8);ctx.lineTo(0,-4);ctx.stroke()}
  else if(stone||b.sign==='PHARMACY'){ctx.fillRect(-1.5,-9,3,18);ctx.fillRect(-7,-3,14,3)}
  else if(jail){ctx.strokeRect(-9,-7,18,14);for(let i=-5;i<=5;i+=5)ctx.fillRect(i-1,-6,2,12)}
  else {for(let i=0;i<5;i++){const a=i*6.283/5;ctx.beginPath();ctx.arc(Math.cos(a)*5,Math.sin(a)*5,3.4,0,7);ctx.fill()}}
  ctx.restore();
- label(b.sign,x+10,y+24,ink,22);
+ label(stone?'SAINT ANDREW’S CHURCH':b.sign,x+10,y+24,ink,stone?14:22);
 }
 function buildingDetails(b) {
  // Brickwork, coping stones, glazed windows and illuminated entrances.
@@ -756,6 +782,7 @@ function buildingDetails(b) {
  }
 }
 function drawInterior(b) {
+ if(b===regentHouse&&missionRoom!==b){drawRegentFront(b);return;}
  rect(b.x+10,b.y+12,b.w,b.h,'#02070dbb');
  rect(b.x,b.y,b.w,b.h,'#847963');
  const colors=['#795f43','#46566b','#783a36'];
@@ -828,7 +855,7 @@ function drawInterior(b) {
  label(b.alley?'SERVICE ALLEY':(insideBuilding(P,b)?'EXIT':'ENTER'),b.x+b.w/2,b.y+b.h+23,'#ded6bd',10);
 }
 
-function draw(){if(chapelActive){ctx.clearRect(0,0,W,H);drawChapel();drawChapelFade();return;}cam.x=Math.max(0,Math.min(WORLD-W/Z,P.x-W/(2*Z)));cam.y=Math.max(0,Math.min(WORLD-H/Z,P.y-H/(2*Z)));ctx.clearRect(0,0,W,H);ctx.save();ctx.scale(Z,Z);ctx.translate(-cam.x+(Math.random()-.5)*shake,-cam.y+(Math.random()-.5)*shake);rect(0,0,WORLD,WORLD,'#17232d');ctx.strokeStyle='#5c7783';ctx.lineWidth=6;ctx.strokeRect(24,24,WORLD-48,WORLD-48);
+function draw(){if(chapelActive){ctx.clearRect(0,0,W,H);if(activeBuilding===church)drawChapel();else drawCityRoom();drawChapelFade();return;}cam.x=Math.max(0,Math.min(WORLD-W/Z,P.x-W/(2*Z)));cam.y=Math.max(0,Math.min(WORLD-H/Z,P.y-H/(2*Z)));ctx.clearRect(0,0,W,H);ctx.save();ctx.scale(Z,Z);ctx.translate(-cam.x+(Math.random()-.5)*shake,-cam.y+(Math.random()-.5)*shake);rect(0,0,WORLD,WORLD,'#17232d');ctx.strokeStyle='#5c7783';ctx.lineWidth=6;ctx.strokeRect(24,24,WORLD-48,WORLD-48);
 drawRoads();
 wetStreets();
 for(const b of buildings){if(!visible(b.x+b.w/2,b.y+b.h/2,330))continue;if(b.enterable){drawInterior(b);continue;}rect(b.x+12,b.y+15,b.w,b.h,'#02070d88');rect(b.x-8,b.y-8,b.w+16,b.h+16,'#52616b');rect(b.x-4,b.y-4,b.w+8,b.h+8,'#293943');let g=ctx.createLinearGradient(b.x,b.y,b.x+b.w,b.y+b.h);g.addColorStop(0,['#273844','#2c3541','#243b40'][b.t]);g.addColorStop(1,'#121e2a');ctx.fillStyle=g;ctx.fillRect(b.x,b.y,b.w,b.h);rect(b.x+8,b.y+8,b.w-16,4,'#61768055');for(let k=0;k<5;k++){rect(b.x+20+k*46,b.y+b.h-3,24,5,k%3===b.t?'#b7a477':'#436476');rect(b.x+20+k*46,b.y+15,22,4,'#5c7b8b55')}rect(b.x+40,b.y+62,76,66,'#14212b');rect(b.x+46,b.y+67,64,5,'#48616d');for(let k=0;k<5;k++)rect(b.x+46,b.y+80+k*8,64,2,'#324752');rect(b.x+165,b.y+175,56,80,'#192832');rect(b.x+173,b.y+182,40,3,'#4d6470');ctx.shadowBlur=13;ctx.shadowColor=b.t===1?'#e6b087':'#6cdbc9';label(b.sign,b.x+b.w/2,b.y+b.h+5,b.t===1?'#e8bf9a':'#80cebf',11);ctx.shadowBlur=0;
@@ -910,43 +937,587 @@ try{
  if(Array.isArray(saved))chapelNames=chapelNames.map((_,i)=>typeof saved[i]==='string'?saved[i].trim().slice(0,44):'');
 }catch{}
 const churchDoorX=church.x+church.w/2,churchDoorY=church.y+church.h;
+const ROBINS="ROBIN’S DONUTS", DEW='DEW DROP INN';
+let activeBuilding=null,arrivalDoor=null,nearDoor=null,missionRoom=null,roomOrder=null,roomSeat=null;
+const primaryDoors=buildings.filter(b=>b.enterable&&!b.alley).flatMap(b=>[
+ {b,x:b.x+b.w/2,y:b.y+b.h,dx:0,dy:1},
+ ...(b.secret?[{b,x:b.x+b.w,y:b.y+234,dx:1,dy:0}]:[])
+]);
+function doorDepth(d){return (P.x-d.x)*d.dx+(P.y-d.y)*d.dy}
+function doorOffset(d){return Math.abs((P.x-d.x)*d.dy-(P.y-d.y)*d.dx)}
+function pickDoor(isInside=false){
+ if(clock<chapelExitTime)return null;
+ return primaryDoors.find(d=>{
+  const z=doorDepth(d);
+  return d.b!==missionRoom&&doorOffset(d)<(d.dx?18:35)&&(isInside?z<-9&&z>-27:z>-25&&z<43);
+ })||null;
+}
+const cityRooms={
+ 'CAFÉ':{ink:'#d9aa80',floor:'#796556',wall:'#544d49',purpose:'Order at the counter',kind:'cafe',stock:['Coffee','Donut','Coffee & donut']},
+ [DEW]:{ink:'#efca98',floor:'#816957',wall:'#51454b',purpose:'Order coffee and donuts',kind:'cafe',stock:['Coffee','Tea','Donut','Coffee & donut']},
+ [ROBINS]:{ink:'#f6db67',floor:'#80756b',wall:'#514d55',purpose:'Order at the counter',kind:'cafe',stock:['Coffee','Donut','Coffee & donut']},
+ 'LIBRARY':{ink:'#bdd4bc',floor:'#71655c',wall:'#455753',purpose:'Browse the library',kind:'books',stock:['Rainy-day reads','The local history shelf','Ask the librarian']},
+ 'BOOKSHOP':{ink:'#ddbf86',floor:'#725d49',wall:'#5a472f',purpose:'Browse the books',kind:'books',stock:['So You Think That’s a Spy?','The Case of the Missing Umbrella','Ask the bookseller']},
+ 'BAKERY':{ink:'#f5c388',floor:'#867263',wall:'#665247',purpose:'See what’s fresh',kind:'bakery',stock:['Warm bread','Butter croissant','Cinnamon bun']},
+ 'FLORIST':{ink:'#eabecc',floor:'#646e5f',wall:'#45534f',purpose:'Browse the flowers',kind:'flowers',stock:['Daisies','Tulips','Mixed bouquet']},
+ 'PHARMACY':{ink:'#a4d6c8',floor:'#747d76',wall:'#475c5b',purpose:'Speak to the pharmacist',kind:'pharmacy',stock:['Ask about the shop']},
+ 'OLD CITY JAIL':{ink:'#c0c9c9',floor:'#5e6567',wall:'#3f4b51',purpose:'Speak to the prisoner',kind:'jail',stock:['Ask about the rain','Ask about the cell']}
+};
+const itemBox=(x,y,w,h)=>({x,y,w,h});
+const cafeTables=[itemBox(56,138,50,42),itemBox(213,141,50,42),itemBox(56,228,50,42),itemBox(213,232,50,42)];
+const dewTables=[itemBox(47,125,44,34),itemBox(111,125,44,34),itemBox(47,201,44,34),itemBox(111,201,44,34),itemBox(47,273,44,34),itemBox(223,250,44,34)];
+const dewCounter=itemBox(36,55,133,22),dewStairs=itemBox(230,48,52,67),dewStage=itemBox(196,133,85,92);
+const tableSet=()=>activeBuilding?.sign===DEW?dewTables:cafeTables;
+const bookShelves=[itemBox(48,108,66,21),itemBox(205,108,66,21),itemBox(48,181,66,21),itemBox(205,181,66,21),itemBox(48,254,66,21),itemBox(205,254,66,21)];
+const jailCells=[itemBox(31,47,101,121),itemBox(188,47,101,121)];
+function shop(){return cityRooms[activeBuilding?.sign]||cityRooms.BOOKSHOP}
+function roomFurniture(){
+ if(activeBuilding===church)return chapelSolids;
+ if(activeBuilding===regentHouse)return regentFloorFurniture();
+ switch(shop().kind){
+  case 'cafe':return activeBuilding.sign===DEW?(dewBelow?[dewStairWell,...dewRacks,...dewPartition,...dewBoxes,...dewStorage]:[dewCounter,dewStairWell,pianoCase,...pianoSkirts,...dewTables]):[itemBox(37,51,246,27),...cafeTables];
+  case 'books':return [itemBox(80,49,160,25),...bookShelves];
+  case 'jail':return [...jailCells,itemBox(55,220,56,29)];
+  case 'flowers':return [itemBox(37,51,246,27),itemBox(31,123,46,126),itemBox(243,123,46,126)];
+  default:return [itemBox(37,51,246,27),itemBox(38,146,70,23),itemBox(211,146,70,23),itemBox(38,217,70,23),itemBox(211,217,70,23)];
+ }
+}
+function cityRoomAction(x,y){
+ const s=shop();
+ if(s.kind==='jail')return x>165&&y>150&&y<198?{kind:'shopMain'}:{kind:''};
+ if(s.kind==='books'&&bookShelves.some(b=>x>b.x-8&&x<b.x+b.w+8&&Math.abs(y-b.y-b.h/2)<34))return {kind:'shopMain'};
+ if(activeBuilding.sign===DEW){
+   if(x>206&&y>=83&&y<=126)return {kind:'dewStairs'};
+   if(x<173&&y<112)return {kind:'shopMain'};
+ }else if(y<119)return {kind:'shopMain'};
+ if(s.kind==='cafe'&&tableSet().some(b=>Math.hypot(x-b.x-b.w/2,y-b.y-b.h/2)<(activeBuilding.sign===DEW?38:53)))return {kind:'shopSeat'};
+ return {kind:''};
+}
+const cafeSpeech={Tea:'One cup of tea. There’s a free table by the window.',Coffee:'One hot coffee. You’re welcome to stay until the rain eases.',Donut:'One donut, fresh this morning. Watch out for the powdered sugar.','Coffee & donut':'Coffee and a donut, coming right up. Grab any free table.'};
+const shopSpeech={
+ 'Rainy-day reads':'Try the reading room shelves. There’s no rush to choose.',
+ 'The local history shelf':'The district used to have a tram. You can still see where the rails break through the old pavement.',
+ 'Ask the librarian':'The best seat is by the window. You can hear the rain without getting wet.',
+ 'So You Think That’s a Spy?':'Chapter one: Being nervous in the rain proves nothing. Maybe someone just missed their bus.',
+ 'The Case of the Missing Umbrella':'The detective spent all night looking for clues. The umbrella was in the stand by the door.',
+ 'Ask the bookseller':'Try the shelf on the left. The little paperbacks are the best ones.',
+ 'Warm bread':'A warm loaf, wrapped in paper.',
+ 'Butter croissant':'One butter croissant. The baker hands you an extra napkin for the flakes.',
+ 'Cinnamon bun':'A cinnamon bun, with a little icing still melting into the folds.',
+ Daisies:'A bunch of daisies, tied with twine.',Tulips:'A few tulips wrapped in brown paper.','Mixed bouquet':'A little bit of everything, with a sprig of greenery.',
+ 'Ask about the shop':'“Umbrellas by the door, tissues on the shelf. Looks like that rain’s here to stay.”',
+ 'Ask about the rain':'“You can hear it on the roof from back here, too.”',
+ 'Ask about the cell':'“They already caught me. I’m not on your list.”'
+};
+function shopDialog(mode){
+ const s=shop();
+ return mode==='shopSeat'
+ ?{title:'A table out of the rain',copy:roomOrder?`You sit with your ${roomOrder.toLowerCase()} and watch the rain on the window.`:'You take a seat for a minute and watch the rain on the window.',stock:[]}
+ :{title:activeBuilding.sign,copy:s.kind==='cafe'?'“What can I get you?”':s.kind==='jail'?'An already-captured spy sits behind the bars. They don’t count toward your mission.':s.kind==='books'?'Take a minute to look around.':'See what’s on offer today.',stock:s.stock};
+}
+const REGENT='71 REGENT';
+let regentBelow=false;
+const regentHouse=buildings[0];
+const regentStairs=itemBox(29,110,44,33);
+const regentWalls=[
+ itemBox(22,298,101,8),itemBox(197,298,101,8),
+ itemBox(22,211,96,9),itemBox(202,211,96,9),
+ itemBox(22,151,99,7),itemBox(198,151,100,7),
+ itemBox(22,75,50,7),itemBox(119,75,85,7),itemBox(250,75,48,7),
+ itemBox(156,24,8,54),regentStairs
+];
+const regentFurniture=[
+ itemBox(36,33,30,31),itemBox(251,34,31,30),itemBox(238,94,43,19),
+ itemBox(145,169,31,27),itemBox(38,233,67,25),itemBox(243,234,38,28)
+];
+function regentNearStair(){
+ return activeBuilding===regentHouse&&chapelPlayer.x>=75&&chapelPlayer.x<=110&&chapelPlayer.y>=105&&chapelPlayer.y<=148;
+}
+function goRegentFloor(){
+ if(activeBuilding!==regentHouse||chapelFade||chapelMode)return;
+ clearChapelInputs();
+ chapelFade={regentFloor:true,to:!regentBelow,age:0,half:chapelReduced()?.035:.24,switched:false};
+}
+function regentFloorFurniture(){return regentBelow?[regentStairs]:[...regentWalls,...regentFurniture]}
+function drawRegentFront(h){
+ const b=rect,x=h.x,y=h.y,w=h.w,z=h.h,m=x+w/2,foot=y+z;
+ b(x+12,y+14,w,z,'#050b11a8');b(x+6,y+4,w-12,z-4,'#c9c8bb');
+ const roof=ctx.createLinearGradient(x,y,x+w,foot-66);roof.addColorStop(0,'#4a5059');roof.addColorStop(.55,'#293240');roof.addColorStop(1,'#47515a');
+ b(x+5,y+3,w-10,z-71,roof);
+ for(let yy=y+9;yy<foot-70;yy+=12){b(x+8,yy,w-16,1,'#aaa9a026');for(let xx=x+11+(yy%3)*9;xx<x+w-10;xx+=30)b(xx,yy,1,11,'#17212a6b');}
+ b(x+17,foot-79,w-34,4,'#b1afa3');
+ b(x+12,foot-72,w-24,66,'#ebe6d6');
+ for(let yy=foot-69;yy<foot-6;yy+=6){
+   b(x+14,yy,w-28,1,'#9b9e96');b(x+14,yy+1,w-28,1,'#fff7e680');
+ }
+ ctx.beginPath();ctx.moveTo(m-66,foot-48);ctx.lineTo(m,foot-83);ctx.lineTo(m+66,foot-48);ctx.closePath();ctx.fillStyle='#eee8d8';ctx.fill();ctx.strokeStyle='#55616a';ctx.lineWidth=4;ctx.stroke();
+ b(m-61,foot-48,122,4,'#fbf6e9');b(m-64,foot-45,5,38,'#e5e1ce');b(m+59,foot-45,5,38,'#e5e1ce');
+ for(const wx of [x+29,x+w-64]){b(wx-2,foot-49,37,27,'#a49d85');b(wx,foot-47,33,23,'#efc885');b(wx+15,foot-47,2,23,'#e6ddc4');b(wx,foot-37,33,2,'#e6ddc4');}
+ b(m-23,foot-44,46,38,'#687a74');b(m-17,foot-38,34,17,'#f0d3a2');
+ for(let i=0;i<4;i++)b(m-16+i*8,foot-38,1,17,'#6c7a72');
+ b(m+12,foot-18,4,2,'#e5ce99');b(m-36,foot-7,72,7,'#d3c3a7');b(m-42,foot,84,4,'#968b7a');
+ label('71',m,foot-48,'#46544e',13);label(REGENT,m,foot+22,'#eedfbe',11);
+}
+function drawRegent(){
+ rect(0,0,W,H,'#12161b');
+ const s=Math.min((W-14)/CHW,(H-27)/CHH,1.9);if(s<=0)return;
+ ctx.save();ctx.translate((W-CHW*s)/2,(H-CHH*s)/2+8);ctx.scale(s,s);
+ const b=rect;
+ const glow=(x,y,r,col)=>{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');b(x-r,y-r,r*2,r*2,g);};
+ const oval=(x,y,rx,ry,c)=>{ctx.beginPath();ctx.fillStyle=c;ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill();};
+ function wood(x,y,w,h,c){b(x,y,w,h,c);for(let yy=y+2;yy<y+h;yy+=7){b(x,yy,w,1,'#37282645');for(let xx=x+7+(yy%5)*7;xx<x+w-3;xx+=36)b(xx,yy,1,6,'#35292440');}}
+ function trim(q,c='#d2bea5'){b(q.x,q.y+2,q.w,q.h,'#31292d9e');b(q.x,q.y,q.w,q.h,c);b(q.x+1,q.y+1,q.w-2,1,'#fff1d3');}
+ function bed(q){trim(q,'#765e55');b(q.x+3,q.y+3,q.w-6,q.h-6,'#8b8b83');b(q.x+5,q.y+4,q.w-10,8,'#e0d7bd');b(q.x+4,q.y+16,q.w-8,2,'#a4a28f');}
+ const stairs=regentStairs;
+ b(14,15,292,351,'#080b10');b(18,20,284,340,regentBelow?'#43464a':'#8b7668');
+ if(regentBelow){
+   b(24,25,272,329,'#5b5c5b');
+   for(let y=25;y<352;y+=30){b(24,y,272,1,'#2c3034a0');for(let x=25+(y%2)*13;x<295;x+=44)b(x,y,1,29,'#2d31364d');}
+   for(let y=30;y<350;y+=12){b(19,y,4,1,'#b4ada080');b(296,y,4,1,'#b4ada080');}
+   b(93,29,134,3,'#898074');glow(78,118,88,'#ffdb8a48');
+ }else{
+   wood(24,25,272,50,'#8a7867');wood(24,82,272,69,'#ac9b7f');wood(24,158,272,53,'#957358');
+   wood(24,220,272,76,'#97755f');wood(24,306,272,48,'#887c65');
+   for(const q of regentWalls.slice(0,-1))trim(q);
+   for(const [x,title] of [[112,'LEFT BEDROOM'],[210,'RIGHT BEDROOM']])label(title,x,52,'#ede3ce',8);
+   for(const q of regentFurniture.slice(0,2))bed(q);
+   const kt=regentFurniture[2];trim(kt,'#e1d0ac');b(kt.x+3,kt.y+4,13,9,'#8d9c97');b(kt.x+23,kt.y+5,15,8,'#787375');
+   label('KITCHEN',157,127,'#f7ead2',9);
+   oval(160,182,30,17,'#a48771');oval(160,182,14,12,'#65483b');oval(160,181,13,10,'#ab815d');
+   for(const x of [139,182])oval(x,183,5,7,'#674b41');
+   label('DINING ROOM',221,184,'#f3e4c8',8);
+   ctx.beginPath();ctx.moveTo(112,219);ctx.lineTo(112,209);ctx.quadraticCurveTo(160,172,208,209);ctx.lineTo(208,219);
+   ctx.strokeStyle='#594445';ctx.lineWidth=8;ctx.stroke();ctx.strokeStyle='#e6c39c';ctx.lineWidth=5;ctx.stroke();
+   ctx.beginPath();ctx.moveTo(115,219);ctx.lineTo(115,211);ctx.quadraticCurveTo(160,176,205,211);ctx.lineTo(205,219);ctx.strokeStyle='#fff0cf';ctx.lineWidth=1;ctx.stroke();
+   oval(156,263,40,17,'#6e5860');oval(156,263,33,12,'#b28e7d');
+   trim(regentFurniture[4],'#777d6b');b(43,240,57,12,'#a1a08b');b(67,240,2,11,'#726c65');
+   trim(regentFurniture[5],'#765e4e');b(247,239,25,12,'#c5ae8d');
+   label('LIVING ROOM',157,267,'#f9e6cb',8);
+   // Open French doors, drawn at an angle to show the panes.
+   for(const sign of [-1,1]){
+     const x=160+sign*36,xx=x-sign*12;
+     ctx.beginPath();ctx.moveTo(x,298);ctx.lineTo(xx,279);ctx.lineTo(xx,294);ctx.lineTo(x,307);ctx.closePath();
+     ctx.fillStyle='#e2d9bb';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#655f61';ctx.stroke();
+     for(let y=288;y<299;y+=4){ctx.beginPath();ctx.moveTo(x- sign*2,y+6);ctx.lineTo(xx+sign*2,y-4);ctx.strokeStyle='#698c93';ctx.lineWidth=1;ctx.stroke();}
+   }
+   for(const x of [44,203]){
+     b(x,315,71,17,'#4d5155');b(x+2,317,67,13,'#91a9aa');b(x+34,317,2,13,'#c1c3ad');
+     for(let i=0;i<9;i++)b(x+5+i*7,318+(i*17+time*14)%10,1,2,'#dfebdfb0');
+     glow(x+34,329,32,'#b3dce527');
+   }
+   label('FRONT PORCH',160,330,'#f5e6ce',9);b(133,351,54,6,'#b5a18b');
+ }
+ trim(stairs,regentBelow?'#827767':'#c0a78b');
+ for(let i=0;i<6;i++){b(stairs.x+3+i*6,stairs.y+3,5,stairs.h-6,['#ecdbbb','#dfc8a9','#cdb799','#bda588','#a98f79','#8e7665'][i]);}
+ label(regentBelow?'UPSTAIRS':'BASEMENT',51,104,'#f6e0b8',8);
+ const p=chapelPlayer;oval(p.x,p.y+3,8,4,'#27212d90');oval(p.x,p.y,8,6,'#4a7481');
+ oval(p.x+Math.cos(p.a)*3,p.y-3+Math.sin(p.a)*3,4,4,'#d3af91');
+ oval(p.x+Math.cos(p.a)*2,p.y-5+Math.sin(p.a)*2,3.5,2.6,'#28343e');
+ if(regentBelow)drawRegentLantern(p);
+ ctx.restore();
+ if(regentBelow)dewBubbleLayout(s,(W-CHW*s)/2,(H-CHH*s)/2+8);
+}
+
+let dewBelow=false,dewAteDonut=false,dewBubbleUntil=0,dewBubble='',dewStairNudged=false;
+const dewStairWell=itemBox(230,48,52,54);
+let pianoOpen=false,pianoNote=-1,pianoLitUntil=0,dewsoundLast=-1;
+const pianoNotes=['C','D','E','F','G','A','B','C high'];
+const pianoFreq=[261.6256,293.6648,329.6276,349.2282,391.9954,440,493.8833,523.2511];
+const pianoDetune=[-11,6,-4,13,-16,5,-10,8];
+const pianoCase=itemBox(207,146,54,43);
+const pianoSkirts=[itemBox(194,135,10,82),itemBox(272,135,10,82)];
+const pianoBar=$('dewPianoKeys');
+const pianoButtons=pianoNotes.map((note,i)=>{
+ const button=document.createElement('button');button.type='button';button.textContent=i===7?'C′':note;
+ button.setAttribute('aria-label',note+' piano key');
+ button.onclick=()=>playDewPiano(i);
+ pianoBar.append(button);return button;
+});
+function pianoNearby(){
+ return chapelActive&&activeBuilding?.sign===DEW&&!dewBelow&&!chapelFade&&!chapelMode&&state==='playing'&&
+ chapelPlayer.x>=202&&chapelPlayer.x<=272&&chapelPlayer.y>=194&&chapelPlayer.y<=222;
+}
+function playDewPiano(i){
+ if(!pianoNearby()||i<0||i>=8)return false;
+ pianoNote=i;pianoLitUntil=time+.25;dewsoundLast=i;
+ if(!muted&&(globalThis.AudioContext||globalThis.webkitAudioContext)){
+   try{
+     initSound();
+     const t=audio.currentTime,f=pianoFreq[i]*2**(pianoDetune[i]/1200);
+     const mix=audio.createGain();mix.gain.setValueAtTime(.64,t);mix.connect(audio.destination);
+     for(const [ratio,start,fall,cents] of [[1,.078,.54,0],[1,.031,.45,5],[2.003,.028,.30,-4],[3.012,.012,.18,3],[4.02,.006,.12,-2]]){
+       const tone=audio.createOscillator(),g=audio.createGain();tone.type='sine';
+       tone.frequency.value=f*ratio;tone.detune.value=cents;
+       g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(start,t+.007);
+       g.gain.exponentialRampToValueAtTime(.0001,t+fall);
+       tone.connect(g).connect(mix);tone.onended=()=>{tone.disconnect();g.disconnect();};tone.start(t);tone.stop(t+fall+.015);
+     }
+     setTimeout(()=>mix.disconnect(),640);
+   }catch{}
+ }
+ return true;
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(!pianoNearby())return;
+ const s=Math.min((W-14)/CHW,(H-27)/CHH,1.9),canvasBox=canvas.getBoundingClientRect();
+ if(s<=0)return;
+ const x=(e.clientX-canvasBox.left-(W-CHW*s)/2)/s,y=(e.clientY-canvasBox.top-(H-CHH*s)/2-8)/s;
+ if(x>=207&&x<260&&y>=161&&y<=192){
+   e.preventDefault();e.stopImmediatePropagation();playDewPiano(Math.min(7,Math.floor((x-207)/6.625)));
+ }
+},true);
+let regentMemoryVisit=0,regentMemoryDeep=false;
+const regentMemories=[
+ 'I always had to come down here for potatoes. I was so scared.',
+ 'I remember the Javex bleach jugs Mom kept down here.',
+ 'Funny how much bigger these stairs felt when I was little.',
+ 'I’d get the potatoes and be back upstairs as fast as I could.'
+];
+function drawRegentLantern(p){
+ const flip=Math.cos(p.a)<-.4?-1:1,x=p.x+flip*8,y=p.y+2;
+ ctx.save();ctx.beginPath();ctx.rect(24,25,272,329);ctx.clip();
+ const r=93+Math.sin(time*13)*1.5,shine=ctx.createRadialGradient(x,y,6,x,y,r);
+ shine.addColorStop(0,'rgba(25,19,23,0)');shine.addColorStop(.55,'rgba(18,17,23,.18)');shine.addColorStop(1,'rgba(12,16,22,.76)');
+ rect(24,25,272,329,shine);
+ const warm=ctx.createRadialGradient(x,y,0,x,y,r*.77);warm.addColorStop(0,'#ffc47765');warm.addColorStop(1,'transparent');
+ rect(24,25,272,329,warm);ctx.restore();
+ rect(x-2,y-5,5,7,'#332833');rect(x-1,y-3,3,4,'#ffd985');rect(x-1,y-6,3,1,'#bc8b53');
+}
+
+const dewRacks=[itemBox(57,142,139,18),itemBox(57,195,139,18)];
+const dewPartition=[itemBox(20,250,114,13),itemBox(186,250,113,13)];
+const dewBoxes=[itemBox(29,93,22,21),itemBox(29,171,20,17),itemBox(258,173,29,24),itemBox(258,217,25,21)];
+const dewStorage=[
+ {...itemBox(31,280,75,24),kind:'shelf'},
+ {...itemBox(31,320,52,25),kind:'crate'},
+ {...itemBox(223,272,60,25),kind:'trunks'},
+ {...itemBox(226,316,53,29),kind:'furniture'}
+];
+let dewLantern=false,dewLanternStart=0;
+function drawDewProps(){
+ const b=rect;
+ function box(q,c='#7a6055'){
+  b(q.x+3,q.y+4,q.w,q.h,'#22202a80');b(q.x,q.y,q.w,q.h,c);
+  b(q.x,q.y,q.w,2,'#be9e80');b(q.x+2,q.y+q.h-4,q.w-4,2,'#4e3a38');b(q.x+q.w/2-2,q.y+2,4,q.h-4,'#b89e7e85');
+ }
+ for(const [i,q] of dewBoxes.entries())box(q,['#8c725b','#715f51','#857066','#756456'][i]);
+ for(const [row,r] of dewRacks.entries()){
+  b(r.x-1,r.y+8,r.w+8,14,'#171b245f');
+  b(r.x,r.y+3,r.w,3,'#23262f');
+  for(const x of [r.x,r.x+r.w-3]){
+   b(x,r.y-3,3,24,'#a7a29a');b(x-4,r.y+19,11,2,'#484953');
+  }
+  for(let i=0;i<12;i++){
+   const x=r.x+8+i*10,y=r.y+4+(i*31+row)%4,hem=11+(i*7)%8;
+   const colors=['#a18d81','#7a5961','#827f67','#766d87','#4f7180','#b39379','#7d716d'];
+   ctx.beginPath();ctx.moveTo(x,y-2);ctx.lineTo(x+4,y+1);ctx.lineTo(x+8,y+2);ctx.lineTo(x+10,y+7);
+   ctx.lineTo(x+6,y+8);ctx.lineTo(x+7,y+hem);ctx.lineTo(x-2,y+hem-1);ctx.lineTo(x-1,y+7);ctx.lineTo(x-5,y+8);ctx.lineTo(x-4,y+2);ctx.closePath();
+   ctx.fillStyle=colors[(i+row*3)%colors.length];ctx.fill();
+   b(x+1,y+4,1,Math.max(4,hem-6),'#d8b5a63a');b(x+4,y+9,1,4,'#2119215c');
+  }
+  b(r.x+1,r.y+1,r.w-2,1,'#c6b7a599');
+ }
+ // Plaster doorway and worn wood floor in the back room.
+ b(26,263,268,88,'#584b45');
+ for(let y=265;y<351;y+=9){b(27,y,266,1,'#342c34');for(let x=39+(y%2)*20;x<288;x+=42)b(x,y,1,8,'#3b3034');}
+ for(const q of dewPartition){
+   b(q.x,q.y+5,q.w,q.h+3,'#262731');b(q.x,q.y,q.w,q.h,'#74747a');b(q.x,q.y,q.w,2,'#a8a7a1');b(q.x,q.y+q.h-2,q.w,2,'#444651');
+ }
+ b(131,249,4,18,'#b5a28a');b(185,249,4,18,'#b5a28a');b(135,253,50,9,'#9b8268');
+ label('STOREROOM',160,243,'#dfc3a4',9);
+ for(const [i,q] of dewStorage.entries()){
+  box(q,['#725a49','#806451','#66534e','#6e5c52'][i]);
+  if(q.kind==='shelf'){
+   for(let j=0;j<6;j++){b(q.x+5+j*11,q.y+5,7,10,['#b6a58a','#896f6b','#a7a17d'][j%3]);b(q.x+6+j*11,q.y+3,5,2,'#cec2a7');}
+  }
+  if(q.kind==='crate'){b(q.x+6,q.y+6,q.w-13,2,'#b39a7e');b(q.x+10,q.y+11,q.w-20,1,'#6c4747');}
+  if(q.kind==='trunks'){b(q.x+4,q.y+6,q.w-8,2,'#342f3d');for(const x of [q.x+11,q.x+q.w-13]){b(x,q.y+3,3,q.h-7,'#b79a70');b(x-1,q.y+10,5,3,'#dfbd86');}}
+  if(q.kind==='furniture'){
+    ctx.beginPath();ctx.ellipse(q.x+26,q.y+13,22,12,0,0,7);ctx.fillStyle='#c0b3a08a';ctx.fill();
+    for(let j=0;j<4;j++)b(q.x+11+j*8,q.y+13,1,8,'#615a62');
+  }
+ }
+ // Shade only the back room so the passage always remains legible.
+ ctx.save();ctx.beginPath();ctx.rect(25,263,270,89);ctx.clip();
+ if(dewLantern){
+   const p=chapelPlayer,f=Math.min(1,(time-dewLanternStart)*3),r=57+f*44+Math.sin(time*13)*1.5;
+   const shade=ctx.createRadialGradient(p.x+7,p.y+1,7,p.x+7,p.y+1,r);
+   shade.addColorStop(0,'rgba(30,22,31,.04)');shade.addColorStop(.48,'rgba(23,19,30,.17)');shade.addColorStop(1,'rgba(11,14,22,.83)');
+   b(25,263,270,89,shade);
+   const light=ctx.createRadialGradient(p.x+7,p.y+1,0,p.x+7,p.y+1,r*.75);
+   light.addColorStop(0,'#ffce7554');light.addColorStop(1,'transparent');b(25,263,270,89,light);
+ }else b(25,263,270,89,'#10141cc8');
+ ctx.restore();
+}
+function drawLantern(p){
+ if(!dewLantern)return;
+ const x=p.x+7,y=p.y+1;
+ rect(x-2,y-5,5,6,'#29232a');rect(x-1,y-3,3,3,'#ffdc83');rect(x-1,y-6,3,1,'#bc8b53');
+}
+
+function showDewBubble(line){
+ dewBubble=line;dewBubbleUntil=time+5.5;$('dewBubble').textContent=line;
+}
+function goDewFloor(down){
+ if(chapelFade||chapelMode||activeBuilding?.sign!==DEW)return;
+ if(down&&!dewAteDonut){showDewBubble('It looks spooky down there. I’m getting a donut first.');return;}
+ clearChapelInputs();dewBubbleUntil=0;
+ chapelFade={dewFloor:true,to:down,age:0,half:chapelReduced()?.035:.24,switched:false};
+}
+function dewAtStairs(){
+ return activeBuilding?.sign===DEW&&chapelPlayer.x>=229&&chapelPlayer.x<=284&&chapelPlayer.y>=104&&chapelPlayer.y<=125;
+}
+function dewBubbleLayout(s,ox,oy){
+ const el=$('dewBubble'),show=(activeBuilding?.sign===DEW||activeBuilding===regentHouse&&regentBelow)&&!!dewBubble&&time<dewBubbleUntil&&!chapelFade&&!chapelMode&&state==='playing';
+ el.hidden=!show;
+ if(show){
+  const x=ox+s*chapelPlayer.x,y=oy+s*(chapelPlayer.y-13);
+  const half=Math.min(99,W/2-8);
+  el.style.left=Math.max(half+4,Math.min(W-half-4,x))+'px';
+  el.style.top=Math.max(48,y)+'px';
+ }
+}
+function drawDewBasement(){
+ rect(0,0,W,H,'#101318');
+ const s=Math.min((W-14)/CHW,(H-27)/CHH,1.9);if(s<=0)return;
+ const ox=(W-CHW*s)/2,oy=(H-CHH*s)/2+8;
+ ctx.save();ctx.translate(ox,oy);ctx.scale(s,s);
+ const b=rect;
+ b(13,12,294,354,'#090d10');b(18,17,284,344,'#323840');
+ const floor=ctx.createLinearGradient(30,70,288,348);floor.addColorStop(0,'#60666a');floor.addColorStop(1,'#3f484d');b(26,31,268,320,floor);
+ for(let y=32;y<350;y+=32){
+   b(26,y,268,1,'#262d3555');
+   for(let x=27+(y%3)*17;x<292;x+=45)b(x,y,1,32,'#252c3544');
+ }
+ b(18,22,284,19,'#44464a');b(19,35,282,3,'#777675');
+ for(let y=20;y<351;y+=12){
+   b(18,y,7,1,'#88847b');b(294,y,8,1,'#88847b');
+   if(y<36)for(let x=22;x<298;x+=18)b(x+(y%4)*4,y,1,11,'#77746e');
+ }
+ b(38,61,135,3,'#b0947b');b(41,63,130,1,'#312f32');
+ b(169,61,4,39,'#a08370');b(169,99,12,4,'#a08370');
+ const bulb=ctx.createRadialGradient(252,112,4,252,112,85);bulb.addColorStop(0,'#ffd48d60');bulb.addColorStop(1,'transparent');b(167,27,151,170,bulb);
+ b(230,48,52,54,'#211f2b');
+ for(let i=0;i<8;i++){b(234,51+i*6,44,5,['#dac499','#cdbb98','#bcab8f','#aa9b81','#9a8c75','#918477','#877c6e','#766d65'][i]);}
+ b(231,49,3,52,'#e5cfab');b(278,49,3,52,'#ccb793');
+ label('UPSTAIRS',255,44,'#e2c993',9);
+ drawDewProps();
+ const p=chapelPlayer;
+ function oval(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()}
+ oval(p.x+2,p.y+4,8,4,'#27202f');oval(p.x,p.y,8,6,'#4c7880');
+ oval(p.x+3*Math.cos(p.a),p.y-3+3*Math.sin(p.a),4,4,'#d2af90');
+ oval(p.x+2*Math.cos(p.a),p.y-5+2*Math.sin(p.a),3.6,2.7,'#293140');
+ drawLantern(p);ctx.restore();dewBubbleLayout(s,ox,oy);
+}
+
+function drawCityRoom(){
+ if(activeBuilding===regentHouse){drawRegent();return;}
+ if(dewBelow){drawDewBasement();return;}
+ rect(0,0,W,H,'#111416');
+ const s=Math.min((W-14)/CHW,(H-27)/CHH,1.9); if(s<=0)return;
+ ctx.save();ctx.translate((W-CHW*s)/2,(H-CHH*s)/2+8);ctx.scale(s,s);
+ const b=rect, g=shop(), k=g.kind, grain=k==='books'||k==='cafe';
+ const oval=(x,y,rx,ry,c)=>{ctx.beginPath();ctx.fillStyle=c;ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()};
+ const glow=(x,y,r,col)=>{const d=ctx.createRadialGradient(x,y,0,x,y,r);d.addColorStop(0,col);d.addColorStop(1,'transparent');b(x-r,y-r,r*2,r*2,d)};
+ const personAt=(x,y,coat)=>{oval(x+2,y+4,8,4,'#1a13169a');oval(x,y,8,7,coat);oval(x-1,y-4,4.3,4.8,'#c19882');oval(x-1,y-6,4.1,2.6,'#504039')};
+ function fixture(q,wood='#795039',edge='#ba9171'){
+   const {x,y,w,h}=q;b(x+2,y+3,w,h+3,'#241c1c88');b(x,y,w,h,wood);b(x+1,y+1,w-2,2,edge);b(x,y+h-3,w,3,'#211c2369');
+ }
+ function cups(x,y){oval(x,y+2,6,4,'#eadfbd');oval(x,y,4,3,'#fff1c8');oval(x,y,2.9,2.1,'#624333');}
+ function donut(x,y){oval(x,y,5.6,4.2,'#c99663');oval(x,y,4.7,3.2,'#d58e8e');oval(x,y,1.55,1.22,'#5a4638');}
+ function books(q){fixture(q,'#493126','#c5966a');for(let i=0;i<Math.floor((q.w-4)/7);i++){const c=['#b6765d','#b4bb82','#648b97','#ad8764','#9c789c','#c4af74'][i%6];b(q.x+3+i*7,q.y+5+i%2,5,q.h-10-i%3,c);b(q.x+3+i*7,q.y+8,5,1,'#f4dfba80');}}
+ b(11,7,298,365,'#080b0d');b(15,12,290,352,g.wall);b(22,25,276,333,g.floor);
+ for(let y=26;y<358;y+=grain?9:17)for(let x=22;x<297;x+=grain?38:18){
+   b(x,y,Math.min(grain?38:18,298-x),1,'#211f243b');b(x+(y%2?7:0),y,1,grain?8:17,'#211f2436');
+ }
+ for(const x of [22,215]){
+   b(x+9,16,62,17,'#252a33');b(x+11,18,58,13,'#92aab6');b(x+38,18,2,13,'#374047');
+   for(let i=0;i<8;i++){let y=(time*16+i*8)%11;b(x+14+i*6,19+y,1,2,'#d6ecf0aa')}
+   glow(x+43,38,37,'#b3d9e02b');
+ }
+ label(activeBuilding.sign,160,37,g.ink,15);
+ if(k==='cafe'&&activeBuilding.sign===DEW){
+  fixture(dewCounter,'#805941','#e0b684');personAt(103,50,'#586e69');
+  for(let i=0;i<5;i++){donut(49+i*12,65);if(i>1)cups(113+i*9,65);}
+  glow(251,183,74,'#ffce883e');
+  b(196,134,85,95,'#36283280');b(196,133,85,91,'#684746');b(198,135,81,80,'#886255');
+  for(let y=138;y<214;y+=8)b(200,y,77,1,'#bf9a7845');
+  b(197,215,83,7,'#bd8d68');b(197,221,83,3,'#3c2b30');
+  b(223,215,36,9,'#a18372');b(223,222,36,3,'#caa585');b(223,226,36,3,'#876f63');
+  b(201,138,8,70,'#793c46');b(267,138,8,70,'#793c46');
+  ctx.beginPath();ctx.moveTo(210,163);ctx.quadraticCurveTo(215,143,249,146);ctx.quadraticCurveTo(270,150,260,171);ctx.lineTo(251,183);ctx.lineTo(209,183);ctx.closePath();ctx.fillStyle='#30262d';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#c9a77e';ctx.stroke();
+  b(210,179,41,9,'#4b3740');b(212,181,37,5,'#fff0cf');for(let i=0;i<8;i++){
+    const x=212+i*4.625;if(i===pianoNote&&time<pianoLitUntil)b(x,181,4.5,5,'#e7aa5c');
+    if(i)b(x,181,1,3,'#30262d');
+  }
+  fixture(itemBox(220,196,22,8),'#533b3d','#9e766c');
+  fixture(dewStairs,'#b7a289','#f4e3bc');
+  for(let i=0;i<8;i++){b(235,55+i*7,42,6,['#e8d8ba','#dbc8a8','#cfbc9c','#c2ad91','#ac997f','#95836e','#7f7165','#6a605b'][i]);b(235,61+i*7,42,1,'#574f48');}
+  b(231,49,4,65,'#f7e4bd');b(278,49,3,65,'#e9d7b3');
+  label('BASEMENT',256,45,'#f2d9b1',8);
+  for(const q of dewTables){
+   const x=q.x+q.w/2,y=q.y+q.h/2;
+   oval(x,y+4,24,18,'#3e292b99');oval(x,y,23,17,'#ad8161');
+   for(const dx of [-29,29])oval(x+dx,y,5,8,'#55423d');
+   if(q===dewTables[2]||q===dewTables[5]){personAt(x-29,y,'#557b7b');cups(x-13,y);donut(x+6,y-5);}
+   if(q===roomSeat&&roomOrder){if(!/^Donut$/.test(roomOrder))cups(x+6,y+4);if(/donut/i.test(roomOrder))donut(x+13,y-4);}
+  }
+ }else if(k==='cafe'){
+  fixture(roomFurniture()[0],activeBuilding.sign===ROBINS?'#b78e4c':'#7c4836',g.ink);
+  for(let i=0;i<9;i++){donut(62+i*13,65);if(i%3===0)cups(191+i*7,64);}
+  personAt(165,49,'#4a635e');
+  for(const t of cafeTables){
+   oval(t.x+25,t.y+26,30,24,'#2a20206e');oval(t.x+25,t.y+21,26,22,'#513528');oval(t.x+25,t.y+19,25,20,'#ac805e');
+   for(const z of [t.x-8,t.x+58])oval(z,t.y+21,6,9,'#53453d');
+   if(t===cafeTables[1]){personAt(t.x-9,t.y+21,'#49697b');cups(t.x+13,t.y+16);}
+   if(t===roomSeat&&roomOrder){if(roomOrder.includes('Coffee'))cups(t.x+25,t.y+15);if(roomOrder.toLowerCase().includes('donut'))donut(t.x+35,t.y+22);}
+  }
+ }else if(k==='books'){
+  fixture(roomFurniture()[0]);personAt(160,45,'#48636c');b(135,56,16,10,'#c1a17d');b(174,56,11,9,'#bac6a6');
+  for(const t of bookShelves)books(t);
+  fixture(itemBox(126,234,68,37),'#604945','#ca9c75');
+  b(135,246,17,12,'#1b6468');b(167,242,14,18,'#b07458');
+ }else if(k==='jail'){
+  for(const [j,q] of jailCells.entries()){
+   b(q.x,q.y,q.w,q.h,'#303a44');b(q.x,q.y,q.w,4,'#a2a5a0');
+   fixture(itemBox(q.x+8,q.y+14,31,51),'#776e6b','#b7b7b0');b(q.x+10,q.y+17,27,12,'#d7cfb9');
+   b(q.x,q.y+q.h-9,q.w,9,'#263239');
+   if(j===1)personAt(q.x+58,q.y+90,'#7a8d98');
+   for(let x=q.x+3;x<q.x+q.w;x+=9){b(x,q.y+q.h-16,3,21,'#a5a6a0');b(x,q.y+q.h-12,1,15,'#e0ddd0');}
+   b(q.x,q.y+q.h-13,q.w,2,'#d5d0bb');label('Cell '+(j+1),q.x+q.w/2,q.y+q.h+14,'#b9cdca',9);
+  }
+  fixture(itemBox(55,220,56,29),'#6b5949','#ad967d');
+ }else{
+  for(const q of roomFurniture()){
+   fixture(q,k==='pharmacy'?'#637b75':'#714e40',g.ink);
+   for(let i=0;i<Math.floor((q.w-5)/12);i++){
+    const x=q.x+8+i*12;
+    for(let y=q.y+10;y<q.y+q.h-4;y+=18){
+     if(k==='flowers'){b(x-3,y,7,8,'#928064');b(x,y-5,1,7,'#619068');for(let n=0;n<4;n++)oval(x+(n%2)*3-2,y-5+(n>>1)*3,2.5,2.1,['#e4a8be','#f1d283','#bb9dcc'][i%3]);}
+     else if(k==='bakery'){oval(x,y,5,3.5,'#dd9b58');b(x-1,y-2,2,3,'#f9cf8f');}
+     else{b(x-4,y-5,7,9,['#e1d8b5','#a7c6bb','#dda6a0'][i%3]);b(x-2,y-3,4,1,'#67766f');}
+    }
+   }
+  }
+  personAt(161,47,k==='pharmacy'?'#b8c5be':'#678370');
+ }
+ glow(42,105,39,'#ffd08937');glow(269,284,36,'#ffd0892b');
+ b(125,332,70,24,'#534e45');b(131,336,58,16,'#8e7661');b(130,355,60,7,'#ac9273');
+ for(let x=139;x<187;x+=10)b(x,340,1,11,'#c7ae9358');
+ const p=chapelPlayer;
+ if(roomSeat)personAt(roomSeat.x+roomSeat.w/2,roomSeat.y+roomSeat.h+4,'#477787');
+ else {personAt(p.x,p.y,'#477787');oval(p.x+2*Math.cos(p.a),p.y-5+2*Math.sin(p.a),3.6,2.8,'#23333c');}
+ ctx.restore();
+ dewBubbleLayout(s,(W-CHW*s)/2,(H-CHH*s)/2+8);
+}
+
 function sanctuaryMovement(){
  const x=input.x+(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0);
  const y=input.y+(keys.w||keys.arrowup?-1:0)+(keys.s||keys.arrowdown?1:0);
  const m=Math.max(1,Math.hypot(x,y));return [x/m,y/m];
 }
+const priestSpot={x:195,y:43};
+let churchExchange='';
+const priestBubble=$('priestBubble'),playerBubble=$('priestReply'),replyBar=$('priestReplies');
+function clearChurchExchange(){
+ churchExchange='';priestBubble.hidden=playerBubble.hidden=replyBar.hidden=true;replyBar.replaceChildren();
+}
+function churchExchangeLayout(s,ox,oy){
+ const show=!!churchExchange&&chapelActive&&activeBuilding===church&&!chapelFade&&!chapelMode&&state==='playing';
+ if(!show){priestBubble.hidden=playerBubble.hidden=replyBar.hidden=true;return;}
+ priestBubble.hidden=false;replyBar.hidden=false;playerBubble.hidden=!playerBubble.textContent;
+ const wide=W>=480,px=ox+s*priestSpot.x,py=oy+s*priestSpot.y;
+ const priestW=Math.min(wide?260:208,W-20,Math.max(120,px-21));
+ // The priest is near the back wall, so the bubble points sideways to his head.
+ const pLeft=Math.max(7,Math.min(W-priestW-8,px-priestW-6));
+ priestBubble.style.width=priestW+'px';
+ priestBubble.style.left=pLeft+'px';
+ priestBubble.style.top=Math.max(2,Math.min(H-110,py-19))+'px';
+ const x=ox+s*chapelPlayer.x,y=oy+s*chapelPlayer.y,pw=Math.min(150,W-16);
+ playerBubble.style.maxWidth=pw+'px';
+ playerBubble.style.left=Math.max(pw/2+5,Math.min(W-pw/2-5,x+12))+'px';
+ const priestBottom=(priestBubble.offsetTop||0)+(priestBubble.offsetHeight||0);
+ const below=y-15<priestBottom+31&&x>=pLeft-10&&x<=pLeft+priestW+20;
+ playerBubble.toggleAttribute('data-below',below);
+ playerBubble.style.top=Math.max(22,Math.min(H-54,below?Math.max(y+13,priestBottom+5):y-13))+'px';
+}
+function openChurchExchange(mode,response=''){
+ if(!chapelActive||activeBuilding!==church||state!=='playing')return;
+ if(chapelMode)closeChapelDialog(false);
+ churchExchange=mode;playerBubble.textContent=response;
+ if(mode==='offer')priestBubble.textContent='Would you like me to say a prayer for '+chapelDedicationPhrase(chapelPending)+'?';
+ if(mode==='prayer')priestBubble.textContent=(chapelPending.length?'A prayer for '+chapelDedicationPhrase(chapelPending)+'. ':'')+nextChapelPrayer();
+ if(mode==='welcome')priestBubble.textContent='You’re welcome to stay as long as you like. The city can wait.';
+ if(mode==='declined')priestBubble.textContent='Of course. Take all the time you need.';
+ if(mode==='after')priestBubble.textContent='Go in peace. You’re welcome here anytime.';
+ replyBar.replaceChildren();
+ const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;replyBar.append(b);return b;};
+ if(mode==='offer'){
+   add('Yes, please',()=>openChurchExchange('prayer','Yes, please.'));
+   add('Not right now',()=>openChurchExchange('declined','Not right now, thank you.'));
+ }else if(mode==='prayer'){
+   add('Amen',()=>openChurchExchange('after','Amen.'));
+   add('Close',clearChurchExchange);
+ }else{
+   add(mode==='welcome'?'Thank you':'Done',()=>mode==='welcome'?openChurchExchange('declined','Thank you.'):clearChurchExchange());
+ }
+ const s=Math.min((W-14)/CHW,(H-27)/CHH,1.9);
+ if(s>0)churchExchangeLayout(s,(W-CHW*s)/2,(H-CHH*s)/2+8);
+}
+
 function clearChapelInputs(){
  resetMovement();input.fire=input.scan=false;mouse=null;
  Object.keys(keys).forEach(k=>keys[k]=false);
 }
 function resetChapel(){
- chapelActive=false;chapelFade=null;chapelSeated=null;chapelExitTime=0;chapelLit=[];chapelPending=[];
+ clearChurchExchange();
+ chapelActive=false;chapelFade=null;chapelSeated=null;chapelExitTime=0;chapelLit=[];chapelPending=[];activeBuilding=arrivalDoor=nearDoor=missionRoom=roomOrder=roomSeat=null;dewBelow=dewAteDonut=dewStairNudged=regentBelow=false;dewBubbleUntil=0;
  chapelPlayer.x=160;chapelPlayer.y=343;chapelPlayer.a=-Math.PI/2;
  closeChapelDialog(false);chapelUI();
 }
 function chapelUI(){
  const controls=$('chapelControls'), actions=$('scan').parentElement;
  const show=chapelActive&&state==='playing';
+ if(!show||activeBuilding!==church||chapelMode){priestBubble.hidden=playerBubble.hidden=replyBar.hidden=true;}$('stationLayer').hidden=!show||activeBuilding!==church||!!chapelMode||!!chapelFade;
  controls.hidden=!chapelActive;actions.hidden=chapelActive;
  $('radarBox').style.visibility=chapelActive?'hidden':'';
  $('toast').style.visibility=chapelActive?'hidden':'';
  $('chapelHeading').hidden=!show;
- const near=!chapelActive&&!chapelFade&&state==='playing'&&clock>=chapelExitTime&&Math.abs(P.x-churchDoorX)<39&&Math.abs(P.y-churchDoorY-8)<47;
- $('chapelPrompt').hidden=!near;
+ if(!pianoNearby())pianoOpen=false;
+ pianoBar.hidden=!pianoOpen;
+ for(let i=0;i<pianoButtons.length;i++)pianoButtons[i].toggleAttribute('data-sounding',i===pianoNote&&time<pianoLitUntil);
+ if(!show||(activeBuilding?.sign!==DEW&&!(activeBuilding===regentHouse&&regentBelow)))$('dewBubble').hidden=true;
+ nearDoor=!chapelActive&&!chapelFade&&state==='playing'?pickDoor():null;
+ $('chapelPrompt').hidden=!nearDoor;
+ if(nearDoor)$('chapelPrompt').textContent='Enter '+(nearDoor.b===church?'church':nearDoor.b.sign);
  if(!show)return;
+ $('chapelHeading').textContent=activeBuilding===church?'Saint Andrew’s Church':activeBuilding.sign+(dewBelow||regentBelow?' · Basement':'');
+ $('chapelExit').textContent=dewBelow||regentBelow?'Back upstairs':'Back to street';
+ if(!show||(activeBuilding?.sign!==DEW&&!(activeBuilding===regentHouse&&regentBelow)))$('dewBubble').hidden=true;
+ $('chapelEdit').hidden=activeBuilding!==church;
+ $('missionView').hidden=activeBuilding===church||dewBelow||regentBelow;
+ $('missionView').disabled=!!chapelFade||!!chapelMode;
  const kind=chapelOptions().kind;
- const title={exit:'Step outside',candles:'Light candles',sit:'Sit in pew',stand:'Stand up',priest:'Speak with the priest'}[kind];
+ const title={exit:'Step outside',candles:'Light candles',sit:'Sit in pew',stand:'Stand up',priest:'Speak with the priest',shopMain:activeBuilding===church?'':shop().purpose,shopSeat:'Sit at a table',shopStand:'Stand up',stationNear:'View Station',dewStairs:dewBelow?'Go upstairs':'Go downstairs',regentStairs:regentBelow?'Go upstairs':'Go downstairs',piano:pianoOpen?'Close piano keys':'Play piano'}[kind];
  const action=$('chapelAction');
- if(chapelPrompt!==title){chapelPrompt=title;action.textContent=title||'Explore the church'}
+ if(chapelPrompt!==title){chapelPrompt=title;action.textContent=title||'Look around'}
  action.disabled=!title||!!chapelFade||!!chapelMode;
  $('chapelExit').disabled=!!chapelFade||!!chapelMode;
 }
 function chapelOptions(){
  const {x,y}=chapelPlayer;
  if(chapelSeated)return {kind:'stand'};
+ if(roomSeat)return {kind:'shopStand'};
+ if(pianoNearby())return {kind:'piano'};
+ if(dewBelow)return {kind:dewAtStairs()?'dewStairs':''};
+ if(activeBuilding===regentHouse&&regentNearStair())return {kind:'regentStairs'};
+ if(regentBelow)return {kind:''};
  if(Math.abs(x-160)<37&&y>327)return {kind:'exit'};
+ if(activeBuilding===regentHouse)return {kind:''};
+ if(activeBuilding!==church)return cityRoomAction(x,y);
  if(Math.hypot(x-263,y-110)<32||Math.hypot(x-222,y-86)<18)return {kind:'candles'};
- if(Math.hypot(x-160,y-97)<22)return {kind:'priest'};
+ if(Math.hypot(x-183,y-95)<31)return {kind:'priest'};
+ if(x<49||x>271){const i=Math.round((y-122)/32);if(i>=0&&i<7&&Math.abs(y-122-i*32)<13)return {kind:'stationNear',station:x<49?i:13-i};}
  let closest=null, best=15;
  for(const row of pews){
    if(x<row.x-5||x>row.x+row.w+5)continue;
@@ -955,20 +1526,38 @@ function chapelOptions(){
  }
  return closest?{kind:'sit',row:closest}:{kind:''};
 }
-function startChapelFade(to){
- if(chapelFade)return;
- clearChapelInputs();
- chapelFade={to,age:0,half:chapelReduced()?.035:.24,switched:false};
+function startChapelFade(to,door=nearDoor,mission=false){
+ if(chapelFade||(to&&!door))return;
+ clearChurchExchange();clearChapelInputs();
+ chapelFade={to,door,mission,age:0,half:chapelReduced()?.035:.24,switched:false};
  chapelUI();
 }
 function chapelTick(dt){
  if(chapelFade){
    const f=chapelFade; f.age+=dt;
    if(!f.switched&&f.age>=f.half){
+     if(f.regentFloor){
+       f.switched=true;regentBelow=f.to;
+       dewBubbleUntil=0;regentMemoryDeep=false;
+       if(regentBelow)showDewBubble(regentMemories[(regentMemoryVisit++%2)*2]);
+       Object.assign(chapelPlayer,{x:89,y:127,a:0});
+       chapelUI();
+     }else if(f.dewFloor){
+       f.switched=true;dewBelow=f.to;dewLantern=false;
+       Object.assign(chapelPlayer,{x:254,y:120,a:Math.PI/2});
+       if(dewBelow)showDewBubble('I wonder what used to be down here.');
+       chapelUI();
+     }else{
      f.switched=true;chapelActive=f.to;chapelSeated=null;
-     if(f.to){Object.assign(chapelPlayer,{...chapelDoor,y:343,a:-Math.PI/2});}
-     else {P.x=churchDoorX;P.y=churchDoorY+22;P.a=Math.PI/2;chapelExitTime=clock+.65;}
+     if(f.to){arrivalDoor=f.door;activeBuilding=f.door.b;roomSeat=roomOrder=null;dewBelow=dewAteDonut=dewStairNudged=false;dewBubbleUntil=0;Object.assign(chapelPlayer,{...chapelDoor,y:343,a:-Math.PI/2});}
+     else {
+       const d=arrivalDoor, shift=f.mission?-20:24;
+       P.x=d.x+d.dx*shift;P.y=d.y+d.dy*shift;P.a=Math.atan2(d.dy,d.dx);
+       if(f.mission)missionRoom=activeBuilding;
+       activeBuilding=arrivalDoor=roomSeat=roomOrder=null;dewBelow=false;dewBubbleUntil=0;chapelExitTime=clock+.65;
+     }
      chapelUI();
+     }
    }
    if(f.age>=f.half*2)chapelFade=null;
    return;
@@ -976,26 +1565,49 @@ function chapelTick(dt){
  if(chapelActive){
    if(!chapelMode){
      const [dx,dy]=sanctuaryMovement();
-     if(!chapelSeated&&(dx||dy)){
-        const c=chapelPlayer,r=7, free=(x,y)=>x>=27&&x<=293&&y>=26&&y<=357&&!chapelSolids.some(b=>circleTouchesBox(x,y,r,b.x,b.y,b.w,b.h));
+     if(!chapelSeated&&!roomSeat&&(dx||dy)){
+        const c=chapelPlayer,r=7, walls=roomFurniture();
+        if(dewAtStairs()&&c.y<=116&&dy<-.2){
+          if(dewBelow||dewAteDonut){goDewFloor(!dewBelow);return;}
+          if(!dewStairNudged){goDewFloor(true);dewStairNudged=true;}
+        }else if(!dewAtStairs()||dy>=0)dewStairNudged=false;
+        if(!dewBelow&&!regentBelow&&dy>.15&&c.y>=352&&Math.abs(c.x-160)<29){startChapelFade(false);return;}
+        if(regentNearStair()&&c.x<=85&&dx<-.2){goRegentFloor();return;}
+        const free=(x,y)=>x>=27&&x<=293&&y>=26&&y<=357&&!walls.some(b=>circleTouchesBox(x,y,r,b.x,b.y,b.w,b.h));
         const nx=c.x+dx*118*dt, ny=c.y+dy*118*dt;
         if(free(nx,c.y))c.x=nx;
         if(free(c.x,ny))c.y=ny;
         c.a=Math.atan2(dy,dx);
+        if(regentBelow&&c.y>207&&!regentMemoryDeep){
+          regentMemoryDeep=true;showDewBubble(regentMemories[((regentMemoryVisit-1)%2)*2+1]);
+        }
+        if(dewBelow){
+          if(!dewLantern&&c.y>=270){dewLantern=true;dewLanternStart=time;showDewBubble('Let’s get a little light in here.');}
+          if(dewLantern&&c.y<257)dewLantern=false;
+        }
      }
    }
    chapelUI();return;
  }
+ if(missionRoom&&!insideBuilding(P,missionRoom)&&!primaryDoors.some(d=>d.b===missionRoom&&Math.abs(doorDepth(d))<37&&doorOffset(d)<45))missionRoom=null;
  chapelUI();
- // Enter when walking through the existing doorway, or by tapping its prompt.
- if(clock>=chapelExitTime&&Math.abs(P.x-churchDoorX)<36&&P.y<churchDoorY-9&&P.y>churchDoorY-23)startChapelFade(true);
+ const d=pickDoor(true);if(d)startChapelFade(true,d);
 }
 function chapelInteract(){
  if(!chapelActive||chapelFade||chapelMode||state!=='playing')return;
- const {kind,row}=chapelOptions();
+ const {kind,row,station}=chapelOptions();
  if(kind==='exit')startChapelFade(false);
  if(kind==='candles')openChapelDialog('candles');
- if(kind==='priest')openChapelDialog('priest');
+ if(kind==='priest')openChurchExchange('welcome');
+ if(kind==='stationNear'){selectedStation=station;openChapelDialog('station');}
+ if(kind==='shopMain'||kind==='shopSeat'){
+   if(kind==='shopSeat')roomSeat=tableSet().slice().sort((a,b)=>Math.hypot(chapelPlayer.x-a.x-a.w/2,chapelPlayer.y-a.y-a.h/2)-Math.hypot(chapelPlayer.x-b.x-b.w/2,chapelPlayer.y-b.y-b.h/2))[0];
+   openChapelDialog(kind);
+ }
+ if(kind==='shopStand')roomSeat=null;
+ if(kind==='dewStairs')goDewFloor(!dewBelow);
+ if(kind==='regentStairs')goRegentFloor();
+ if(kind==='piano'){pianoOpen=!pianoOpen;if(pianoOpen){pianoBar.hidden=false;pianoButtons[0].focus({preventScroll:true});}}
  if(kind==='sit'){
    chapelSeated={x:chapelPlayer.x,y:chapelPlayer.y};chapelPlayer.x=Math.max(row.x+9,Math.min(row.x+row.w-9,chapelPlayer.x));
    chapelPlayer.y=row.y+1;chapelPlayer.a=-Math.PI/2;
@@ -1010,6 +1622,59 @@ function closeChapelDialog(focus=true){
  if(chapelActive)chapelUI();
  if(focus&&prev&&!prev.disabled)prev.focus();
 }
+const stationText=[
+ ['Jesus is condemned to death','Pilate gives the sentence. Jesus is handed over to be crucified.','pilate'],
+ ['Jesus takes up his cross','Jesus takes the cross and begins the walk toward Golgotha.','cross'],
+ ['Jesus falls the first time','Tradition remembers Jesus stumbling under the weight of the cross, then getting up again.','fall'],
+ ['Jesus meets his mother','Tradition remembers Mary meeting Jesus along the way. She cannot take away his pain, but she stays near.','mary'],
+ ['Simon helps Jesus carry the cross','Simon of Cyrene is made to help carry the cross, sharing the burden on the way to Golgotha.','simon'],
+ ['Veronica wipes the face of Jesus','In the traditional story, Veronica steps out of the crowd to wipe Jesus’ face with a cloth.','veronica'],
+ ['Jesus falls the second time','Tradition remembers a second fall as the road continues and Jesus grows weaker.','fall2'],
+ ['Jesus meets the women of Jerusalem','Jesus speaks to the women who mourn for him as he passes.','women'],
+ ['Jesus falls the third time','Tradition remembers a final fall before Jesus reaches the place of crucifixion.','fall3'],
+ ['Jesus is stripped of his garments','At Golgotha, Jesus is stripped of his clothing. The soldiers divide his garments.','garment'],
+ ['Jesus is nailed to the cross','Jesus is fastened to the cross.','nail'],
+ ['Jesus dies on the cross','At the cross, Jesus gives up his life. This station is a moment to pause in silence.','death'],
+ ['Jesus is taken down from the cross','Jesus is taken down. In the traditional image, Mary receives him in her arms.','taken'],
+ ['Jesus is laid in the tomb','Joseph of Arimathea lays Jesus in a tomb, and a stone is rolled across the entrance.','tomb']
+];
+let selectedStation=0,stationLayout='';
+const romanStations=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV'];
+const stationLayer=$('stationLayer');
+const stationButtons=stationText.map(([title],i)=>{
+ const b=document.createElement('button');b.type='button';b.textContent=romanStations[i];b.setAttribute('aria-label',romanStations[i]+'. '+title);
+ b.onclick=()=>{if(chapelActive&&activeBuilding===church&&!chapelFade&&!chapelMode){selectedStation=i;openChapelDialog('station');}};
+ stationLayer.append(b);return b;
+});
+function layoutStations(s,ox,oy){
+ const sig=[s,ox,oy].join();
+ if(stationLayout===sig)return;
+ stationLayout=sig;
+ stationButtons.forEach((b,i)=>{b.style.left=ox+(i<7?31.5:288.5)*s+'px';b.style.top=oy+(122+32*(i<7?i:13-i))*s+'px';b.style.width=Math.max(18,18*s)+'px';b.style.height=Math.max(19,21*s)+'px';});
+}
+function stationRelief(key){
+ const cross=(x,y,r=0)=>`<path transform="translate(${x} ${y}) rotate(${r})" d="M-4-35h8v17h19v7H4v44h-8v-44h-19v-7h19z" fill="#bba88a" stroke="#8f785b"/>`;
+ const f=(x,y,r=0,k='')=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-6-12Q0-16 6-12L11 13Q2 17-11 13Z" fill="url(#stoneFill)" stroke="#9e8869"/><path d="M-5-9L-12 3M5-9L12 1M-3-7L-6 11M2-7L5 12" fill="none" stroke="#ae9a7d" stroke-width="1.6"/><circle cy="-19" r="6" fill="#e9dec4" stroke="#9e8869"/>${k==='halo'?'<circle cy="-19" r="9" fill="none" stroke="#b39d78"/>':''}</g>`;
+ const cloth=(x,y)=>`<path d="M${x} ${y}q8-4 15 0l-2 16q-7 3-13 0z" fill="#eee5d0" stroke="#ae9a7d"/>`;
+ const scene={
+  pilate:'<path d="M22 72h36v18H22z" fill="#b4a184"/>'+f(39,62)+f(93,75,0,'halo')+f(128,75),
+  cross:cross(98,62,-29)+f(77,75,8,'halo'),
+  fall:cross(91,73,-39)+f(73,83,-46,'halo'),
+  mary:cross(63,65,-29)+f(63,77,5,'halo')+f(107,76,-9),
+  simon:cross(92,63,-31)+f(69,78,17,'halo')+f(114,76,-13),
+  veronica:cross(67,64,-32)+f(61,77,6,'halo')+f(107,77,-10)+cloth(80,60),
+  fall2:cross(82,74,-56)+f(87,84,-59,'halo')+f(122,76),
+  women:cross(65,62,-32)+f(59,77,8,'halo')+f(110,77,-12)+f(133,80,-12),
+  fall3:cross(84,76,-73)+f(61,84,-72,'halo')+f(122,74),
+  garment:f(77,76,0,'halo')+f(120,76)+cloth(96,62),
+  nail:cross(84,85,69)+f(76,77,71,'halo')+f(117,71),
+  death:cross(84,58)+f(84,59,0,'halo')+'<path d="M61 49h46" stroke="#e2d3ad" stroke-width="5" stroke-linecap="round"/>'+f(42,83)+f(126,83),
+  taken:cross(89,48)+f(74,81,76,'halo')+f(46,77,9)+f(111,77,-19),
+  tomb:'<path d="M85 93V66a27 27 0 0 1 54 0v27Z" fill="#8d7a62" stroke="#ab977d"/><circle cx="137" cy="77" r="16" fill="#cdbb9e" stroke="#9d8767"/>'+f(84,82,78,'halo')+f(53,77,16)
+ }[key];
+ return `<svg viewBox="0 0 168 105" width="100%" height="100%" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="stoneFill" x2="0" y2="1"><stop stop-color="#fff3d9"/><stop offset="1" stop-color="#c9b396"/></linearGradient></defs><rect x="2" y="2" width="164" height="101" rx="8" fill="#f0e5cc" stroke="#a58e6e" stroke-width="3"/><path d="M14 92V43Q33 13 84 10q51 3 70 33v49Z" fill="#d9c9ae" stroke="#c2ae8e"/><path d="M15 93q27-8 55 0t82-1" fill="none" stroke="#a89175"/>${scene}</svg>`;
+}
+
 const chapelPrayers=[
  'God of mercy, hold those we remember in your peace, and comfort those who miss them. May this light remind us that love endures.',
  'Lord, thank you for the time we had together. Give rest to those we remember and help us carry their kindness into the lives of others.',
@@ -1065,14 +1730,35 @@ function chapelDedicationPhrase(names){
 }
 function openChapelDialog(mode){
  if(!chapelActive||state!=='playing')return;
- if(!chapelMode)chapelReturnFocus=document.activeElement;
+ if(!chapelMode){clearChurchExchange();chapelReturnFocus=document.activeElement;}
  chapelMode=mode;clearChapelInputs();
  const dialog=$('chapelDialog'),choices=$('chapelChoices'),buttons=$('chapelButtons');
  dialog.hidden=false;choices.replaceChildren();buttons.replaceChildren();
  let primary=null;
  const title=(t,c)=>{$('chapelTitle').textContent=t;$('chapelCopy').textContent=c;};
  const button=(text,run)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=run;buttons.append(b);primary??=b;return b;};
- if(mode==='edit'){
+ $('stationArt').hidden=mode!=='station';
+ if(mode==='station'){
+   const [name,copy,key]=stationText[selectedStation];
+   title(romanStations[selectedStation]+'. '+name,copy);
+   $('stationArt').innerHTML=stationRelief(key);
+   button('Previous',()=>{selectedStation=(selectedStation+13)%14;openChapelDialog('station')});
+   button('Next',()=>{selectedStation=(selectedStation+1)%14;openChapelDialog('station')});
+   button('Close',closeChapelDialog);
+ }else if(mode==='shopMain'||mode==='shopSeat'){
+   const d=shopDialog(mode);title(d.title,d.copy);
+   for(const item of d.stock)button(item,()=>{
+     if(shop().kind==='cafe')roomOrder=item;
+     if(activeBuilding.sign===DEW&&/donut/i.test(item))dewAteDonut=true;
+     openChapelDialog('shopReply');$('chapelTitle').textContent=item;$('chapelCopy').textContent=shopSpeech[item]||cafeSpeech[item];
+   });
+   button(mode==='shopSeat'?'Stay seated':'Close',closeChapelDialog);
+ }else if(mode==='dewStairs'){
+   title('The back stairs','“It looks spooky down there. I’m getting another donut first.”');
+   button('Back to the tables',closeChapelDialog);
+ }else if(mode==='shopReply'){
+   title(activeBuilding.sign,'');button('Done',closeChapelDialog);
+ }else if(mode==='edit'){
    title('Edit dedications','Add up to four names or labels. They stay in this browser, not in the shared game.');
    const fields=chapelNames.map((name,i)=>{
      const l=document.createElement('label'),f=document.createElement('input');
@@ -1124,13 +1810,13 @@ function lightChapelCandles(){
    if(chapelLit.length===12)chapelLit.shift();
    chapelLit.push(name);
  }
- openChapelDialog('offer');
+ closeChapelDialog(false);openChurchExchange('offer');
 }
 function drawChapel(){
  rect(0,0,W,H,'#111315');
  const s=Math.min((W-14)/CHW,(H-27)/CHH,1.9);
  if(s<=0)return;
- ctx.save();ctx.translate((W-CHW*s)/2,(H-CHH*s)/2+8);ctx.scale(s,s);
+ const ox=(W-CHW*s)/2,oy=(H-CHH*s)/2+8;layoutStations(s,ox,oy);ctx.save();ctx.translate(ox,oy);ctx.scale(s,s);
  const box=(x,y,w,h,c)=>rect(x,y,w,h,c);
  const edge=(x,y,w,h,c,l=1)=>{ctx.strokeStyle=c;ctx.lineWidth=l;ctx.strokeRect(x,y,w,h);};
  const poly=(p,c)=>{ctx.fillStyle=c;ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();};
@@ -1195,9 +1881,14 @@ function drawChapel(){
  }
  glow(43,72,36,'#ffcc8052');glow(277,134,40,'#ffcb7654');glow(43,250,34,'#ffcb7650');
  // The collar and pale stole distinguish the priest at top-down scale.
- oval(160,102,12,5,'#251d1e75');poly([[151,88],[169,88],[171,101],[149,101]],'#372f34');
- box(154,91,2.5,9,'#d9bb83');box(163.5,91,2.5,9,'#d9bb83');box(157,88,6,2,'#fff6df');
- oval(160,85,4.9,4.7,'#c89a7c');oval(160,83,4.8,2.5,'#5d4543');
+ const px=priestSpot.x,py=priestSpot.y;
+ oval(px,py+12,13,5,'#211b25a0');
+ poly([[px-5,py-1],[px+5,py-1],[px+11,py+4],[px+10,py+12],[px-10,py+12],[px-11,py+4]],'#2a2733');
+ box(px-5,py+4,2.4,9,'#e8cf93');box(px+2.5,py+4,2.4,9,'#e8cf93');
+ box(px-3,py+1,6,2.7,'#fff9df');
+ oval(px,py-6,5.7,6.2,'#d9ab8a');oval(px,py-8.4,5.6,3.9,'#56484b');
+ box(px-1,py-4,2,1.3,'#b77966');
+ box(px-6,py+6,1.2,3,'#8b7683');box(px+5,py+6,1.2,3,'#8b7683');
  box(119,356,82,8,'#423128');box(142,356,36,8,'#a8815c');
  const p=chapelPlayer;
  oval(p.x,p.y+3,chapelSeated?7:8,4,'#221b1d99');
@@ -1205,6 +1896,7 @@ function drawChapel(){
  oval(p.x+3*Math.cos(p.a),p.y+3*Math.sin(p.a)-2,4,4,'#d0aa8d');
  if(!chapelSeated)oval(p.x+2*Math.cos(p.a),p.y+2*Math.sin(p.a)-3,3.4,2.8,'#26343e');
  ctx.restore();
+ churchExchangeLayout(s,ox,oy);
 }
 function drawChapelFade(){
  if(!chapelFade)return;
@@ -1213,9 +1905,10 @@ function drawChapelFade(){
  ctx.save();ctx.globalAlpha=a*a*(3-2*a);rect(0,0,W,H,'#111315');ctx.restore();
 }
 $('chapelAction').onclick=chapelInteract;
-$('chapelExit').onclick=()=>{if(!chapelMode)startChapelFade(false);};
+$('chapelExit').onclick=()=>{if(!chapelMode){if(dewBelow)goDewFloor(false);else if(regentBelow)goRegentFloor();else startChapelFade(false);}};
 $('chapelPrompt').onclick=()=>{if(!$('chapelPrompt').hidden)startChapelFade(true);};
 $('chapelEdit').onclick=()=>openChapelDialog('edit');
+$('missionView').onclick=()=>{if(chapelActive&&activeBuilding!==church&&!chapelMode&&!dewBelow&&!regentBelow)startChapelFade(false,null,true);};
 $('chapelDialog').addEventListener('keydown',e=>{
  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeChapelDialog();return;}
  if(e.key==='Tab'){
@@ -1272,5 +1965,5 @@ document.addEventListener('pointerdown',event=>{
 pad.addEventListener('pointermove',padMove);pad.addEventListener('lostpointercapture',releaseStick);
 for(const name of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(name,releaseStick);
 for(let id of ['fire','scan']){let el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();if(state!=='playing')return;initSound();input[id]=true;el.setPointerCapture(e.pointerId);el.classList.add('held')});for(let ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>{input[id]=false;el.classList.remove('held')})}
-$('again').onclick=()=>{$('again').hidden=true;setup();state='playing';last=performance.now();};$('reload').onclick=reload;$('sound').onclick=()=>{muted=!muted;if(audio&&ambient)ambient.gain.value=muted?0:.085;$('sound').textContent=muted?'♪̸':'♪';$('sound').setAttribute('aria-label',muted?'Enable sound':'Mute sound')};$('pause').onclick=()=>{if(state==='playing')showMenu('paused');else if(state==='paused')$('start').click()};addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(chapelMode){if(k==='escape'){e.preventDefault();closeChapelDialog();}return;}if(chapelActive&&state==='playing'&&(k==='f'||k==='enter')&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();if(!e.repeat)chapelInteract();return;}if(!chapelActive&&state==='playing'&&k==='f'&&!$('chapelPrompt').hidden){e.preventDefault();if(!e.repeat)startChapelFade(true);return;}if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k==='escape'){$('pause').click();return}if(state==='playing'){keys[k]=true;if(k==='r')reload();if(k==='g'&&!e.repeat)throwGrenade()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')mouse={x:e.clientX-canvas.getBoundingClientRect().left,y:e.clientY-canvas.getBoundingClientRect().top}});canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&state==='playing'&&!chapelActive&&!chapelFade){initSound();mouse={x:e.clientX-canvas.getBoundingClientRect().left,y:e.clientY-canvas.getBoundingClientRect().top};input.fire=true;canvas.setPointerCapture(e.pointerId)}});canvas.addEventListener('pointerup',()=>input.fire=false);canvas.addEventListener('pointercancel',()=>input.fire=false);addEventListener('blur',()=>{releaseStick();if(chapelMode)return;if(state==='playing')showMenu('paused')});document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing'&&!chapelMode)showMenu('paused')});setup();showMenu('menu');requestAnimationFrame(frame);
+$('again').onclick=()=>{$('again').hidden=true;setup();state='playing';last=performance.now();};$('reload').onclick=reload;$('sound').onclick=()=>{muted=!muted;if(audio&&ambient)ambient.gain.value=muted?0:.085;$('sound').textContent=muted?'♪̸':'♪';$('sound').setAttribute('aria-label',muted?'Enable sound':'Mute sound')};$('pause').onclick=()=>{if(state==='playing')showMenu('paused');else if(state==='paused')$('start').click()};addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(pianoNearby()&&/^[1-8]$/.test(k)){e.preventDefault();if(!e.repeat)playDewPiano(Number(k)-1);return;}if(chapelMode){if(k==='escape'){e.preventDefault();closeChapelDialog();}return;}if(chapelActive&&state==='playing'&&(k==='f'||k==='enter')&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();if(!e.repeat)chapelInteract();return;}if(!chapelActive&&state==='playing'&&k==='f'&&!$('chapelPrompt').hidden){e.preventDefault();if(!e.repeat)startChapelFade(true);return;}if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k==='escape'){if(churchExchange){clearChurchExchange();e.preventDefault();return;}$('pause').click();return}if(state==='playing'){keys[k]=true;if(k==='r')reload();if(k==='g'&&!e.repeat)throwGrenade()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')mouse={x:e.clientX-canvas.getBoundingClientRect().left,y:e.clientY-canvas.getBoundingClientRect().top}});canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&state==='playing'&&!chapelActive&&!chapelFade){initSound();mouse={x:e.clientX-canvas.getBoundingClientRect().left,y:e.clientY-canvas.getBoundingClientRect().top};input.fire=true;canvas.setPointerCapture(e.pointerId)}});canvas.addEventListener('pointerup',()=>input.fire=false);canvas.addEventListener('pointercancel',()=>input.fire=false);addEventListener('blur',()=>{releaseStick();if(chapelMode)return;if(state==='playing')showMenu('paused')});document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing'&&!chapelMode)showMenu('paused')});setup();showMenu('menu');requestAnimationFrame(frame);
 </script></body></html>

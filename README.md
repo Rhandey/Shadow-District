@@ -16,3 +16,18 @@ The Rainy City touch-control layout is unchanged.
 
 ## Candlelight playtest
 Look for the lit stained-glass arch beside the library. Walk through the church doorway or tap Enter church. Use the usual movement controls inside and use the action button (F on a keyboard) near a pew or the candle stand. You can also edit dedications from inside the church. Dedications are stored only in your current browser when it allows local storage. The city waits until you step back outside. The priest rotates through 24 optional prayers; the shuffle carries across visits when the browser allows local storage.
+
+## Open Doors playtest
+Walk through the door of a storefront for a furnished interior. Walk toward the opening at the bottom to go back outside. Look for Robin’s Donuts with a yellow sign near the first café and bookshop. Use the action button or F near a counter, table, shelf, or cell. Shops have a Mission view button if a suspect retreats inside and you need the original street-view controls. The church remains a quiet, weapon-free room.
+
+## Dew Drop Inn
+The building immediately east of Saint Andrew’s Church is now Dew Drop Inn. Order coffee, tea or a donut, sit at a table, and see the piano stage and back stairs on the right. Get a donut, then walk up to the stairs and keep moving toward them to explore the basement and its lantern-lit storeroom. Walk back up the same stairs, or use Back upstairs.
+
+## Regent playtest
+In-game 71 Regent is the white house directly above the library. Walk from the front porch through the French doors, the living room and its archway, the dining room, and the kitchen. The two back doors lead to bedrooms. Walk left into the stairwell beside the dining room wall, or use Go downstairs; the basement is intentionally empty. This playtest contains a personal in-game address label and is not published.
+
+## Piano and lantern
+Approach the Dew Drop stage from the front and tap across the piano to play different notes. Near the piano you can also use Play piano or number keys 1 through 8. Turn on game sound to hear the notes. In the Regent basement the character carries a lantern and occasionally remembers something about the place.
+
+## Saint Andrew’s
+The priest remains behind the altar, offset from the stained glass. His conversation and optional prayers appear as in-room speech bubbles. Reply buttons appear near the bottom of the scene. You can still walk, look around, or close the exchange. Candle selection and dedications use their original picker.
