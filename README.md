@@ -31,3 +31,8 @@ Approach the Dew Drop stage from the front and tap across the piano to play diff
 
 ## Saint Andrew’s
 The priest remains behind the altar, offset from the stained glass. His conversation and optional prayers appear as in-room speech bubbles. Reply buttons appear near the bottom of the scene. You can still walk, look around, or close the exchange. Candle selection and dedications use their original picker.
+
+## Dew Drop Inn floor plan
+Enter left of centre and order near the coffee and donut counter beside the kitchen. Walk onto the stage from the main room and tap or glide along the piano keys; the on-screen key row supports gliding too. For the stairs, have a donut, then walk into the stair opening at the back right. Watch the character descend and turn at the landing before the basement fades in. Continue left to the storeroom under the kitchen; the lantern comes on when you enter. Walk right into the basement staircase to go back up.
+
+The Wide Hall edition widens the Inn’s main room while retaining the proportions and sounds of the piano and the existing basement.

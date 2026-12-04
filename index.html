@@ -53,7 +53,7 @@ body{height:100dvh;width:100%;grid-template-rows:auto auto minmax(0,1fr) auto;pa
 #dewPianoKeys[hidden]{display:none}
 #dewPianoKeys button{height:44px;width:clamp(28px,8vw,46px);min-width:0;border-radius:3px;background:#f4dfb9;border:1px solid #8b715c;color:#332336;font-weight:700;font-size:12px;padding:0}
 #dewPianoKeys button:active,#dewPianoKeys button[data-sounding]{background:#ceaa7d}
-#dewPianoKeys button:focus-visible{outline:2px solid #fff4c8}
+#dewPianoKeys,#dewPianoKeys button{touch-action:none;user-select:none}#dewPianoKeys button:focus-visible{outline:2px solid #fff4c8}
 #priestBubble,#priestReply{position:absolute;z-index:4;border:1px solid #87725a;border-radius:12px;padding:6px 9px;font:600 clamp(11px,2.8vw,13px)/1.25 system-ui;box-shadow:0 2px 10px #1b11196b;pointer-events:none;overflow-wrap:anywhere}
 #priestBubble{background:#f8ead1;color:#332628;white-space:pre-line}
 #priestBubble::after{content:'';position:absolute;left:100%;top:15px;border:5px solid transparent;border-left-color:#f8ead1}
@@ -965,8 +965,15 @@ const cityRooms={
 };
 const itemBox=(x,y,w,h)=>({x,y,w,h});
 const cafeTables=[itemBox(56,138,50,42),itemBox(213,141,50,42),itemBox(56,228,50,42),itemBox(213,232,50,42)];
-const dewTables=[itemBox(47,125,44,34),itemBox(111,125,44,34),itemBox(47,201,44,34),itemBox(111,201,44,34),itemBox(47,273,44,34),itemBox(223,250,44,34)];
-const dewCounter=itemBox(36,55,133,22),dewStairs=itemBox(230,48,52,67),dewStage=itemBox(196,133,85,92);
+const dewHallWidth=512,dewEast=dewHallWidth-CHW;
+const eastBox=(x,y,w,h)=>itemBox(x+dewEast,y,w,h);
+const dewTables=[itemBox(151,100,37,30),itemBox(245,100,37,30),itemBox(339,100,37,30),itemBox(151,217,37,30),itemBox(245,217,37,30),itemBox(339,217,37,30)];
+const dewDoorX=105;
+const dewCounter=itemBox(76,208,27,54),dewStairs=eastBox(223,46,68,72),dewStage=eastBox(215,215,82,129);
+const dewKitchen=[itemBox(73,26,8,124),itemBox(73,196,8,75),itemBox(73,316,8,41),itemBox(25,54,22,130),itemBox(25,283,23,42)];
+const dewStageRails=[eastBox(214,216,7,25),eastBox(214,311,7,33)];
+const isDew=()=>activeBuilding?.sign===DEW;
+const indoorDoorX=()=>isDew()?dewDoorX:160;
 const tableSet=()=>activeBuilding?.sign===DEW?dewTables:cafeTables;
 const bookShelves=[itemBox(48,108,66,21),itemBox(205,108,66,21),itemBox(48,181,66,21),itemBox(205,181,66,21),itemBox(48,254,66,21),itemBox(205,254,66,21)];
 const jailCells=[itemBox(31,47,101,121),itemBox(188,47,101,121)];
@@ -975,7 +982,7 @@ function roomFurniture(){
  if(activeBuilding===church)return chapelSolids;
  if(activeBuilding===regentHouse)return regentFloorFurniture();
  switch(shop().kind){
-  case 'cafe':return activeBuilding.sign===DEW?(dewBelow?[dewStairWell,...dewRacks,...dewPartition,...dewBoxes,...dewStorage]:[dewCounter,dewStairWell,pianoCase,...pianoSkirts,...dewTables]):[itemBox(37,51,246,27),...cafeTables];
+  case 'cafe':return activeBuilding.sign===DEW?(dewBelow?[dewStairWell,...dewRacks,...dewPartition,...dewBoxes,...dewStorage]:[dewCounter,dewStairs,pianoCase,...dewKitchen,...dewStageRails,...dewTables]):[itemBox(37,51,246,27),...cafeTables];
   case 'books':return [itemBox(80,49,160,25),...bookShelves];
   case 'jail':return [...jailCells,itemBox(55,220,56,29)];
   case 'flowers':return [itemBox(37,51,246,27),itemBox(31,123,46,126),itemBox(243,123,46,126)];
@@ -987,8 +994,8 @@ function cityRoomAction(x,y){
  if(s.kind==='jail')return x>165&&y>150&&y<198?{kind:'shopMain'}:{kind:''};
  if(s.kind==='books'&&bookShelves.some(b=>x>b.x-8&&x<b.x+b.w+8&&Math.abs(y-b.y-b.h/2)<34))return {kind:'shopMain'};
  if(activeBuilding.sign===DEW){
-   if(x>206&&y>=83&&y<=126)return {kind:'dewStairs'};
-   if(x<173&&y<112)return {kind:'shopMain'};
+   if(dewAtStairs())return {kind:'dewStairs'};
+   if(x>=51&&x<=133&&y>=196&&y<=273)return {kind:'shopMain'};
  }else if(y<119)return {kind:'shopMain'};
  if(s.kind==='cafe'&&tableSet().some(b=>Math.hypot(x-b.x-b.w/2,y-b.y-b.h/2)<(activeBuilding.sign===DEW?38:53)))return {kind:'shopSeat'};
  return {kind:''};
@@ -1119,13 +1126,14 @@ function drawRegent(){
 }
 
 let dewBelow=false,dewAteDonut=false,dewBubbleUntil=0,dewBubble='',dewStairNudged=false;
-const dewStairWell=itemBox(230,48,52,54);
+const dewStairWell=itemBox(244,92,53,50);
+let dewTraversal=null;
+const dewWalkTop={x:266+dewEast,y:126},dewLanding={x:266+dewEast,y:67},dewWalkBottom={x:229+dewEast,y:67},dewBelowEntry={x:231,y:117};
 let pianoOpen=false,pianoNote=-1,pianoLitUntil=0,dewsoundLast=-1;
 const pianoNotes=['C','D','E','F','G','A','B','C high'];
 const pianoFreq=[261.6256,293.6648,329.6276,349.2282,391.9954,440,493.8833,523.2511];
 const pianoDetune=[-11,6,-4,13,-16,5,-10,8];
-const pianoCase=itemBox(207,146,54,43);
-const pianoSkirts=[itemBox(194,135,10,82),itemBox(272,135,10,82)];
+const pianoCase=eastBox(259,242,28,66);
 const pianoBar=$('dewPianoKeys');
 const pianoButtons=pianoNotes.map((note,i)=>{
  const button=document.createElement('button');button.type='button';button.textContent=i===7?'C′':note;
@@ -1135,7 +1143,7 @@ const pianoButtons=pianoNotes.map((note,i)=>{
 });
 function pianoNearby(){
  return chapelActive&&activeBuilding?.sign===DEW&&!dewBelow&&!chapelFade&&!chapelMode&&state==='playing'&&
- chapelPlayer.x>=202&&chapelPlayer.x<=272&&chapelPlayer.y>=194&&chapelPlayer.y<=222;
+ chapelPlayer.x>=226+dewEast&&chapelPlayer.x<=252+dewEast&&chapelPlayer.y>=231&&chapelPlayer.y<=319;
 }
 function playDewPiano(i){
  if(!pianoNearby()||i<0||i>=8)return false;
@@ -1157,15 +1165,44 @@ function playDewPiano(i){
  }
  return true;
 }
-canvas.addEventListener('pointerdown',e=>{
- if(!pianoNearby())return;
- const s=Math.min((W-14)/CHW,(H-27)/CHH,1.9),canvasBox=canvas.getBoundingClientRect();
- if(s<=0)return;
- const x=(e.clientX-canvasBox.left-(W-CHW*s)/2)/s,y=(e.clientY-canvasBox.top-(H-CHH*s)/2-8)/s;
- if(x>=207&&x<260&&y>=161&&y<=192){
-   e.preventDefault();e.stopImmediatePropagation();playDewPiano(Math.min(7,Math.floor((x-207)/6.625)));
- }
-},true);
+// Capture the original gesture and fill skipped keys on fast swipes.
+function pianoCanvasKey(e){
+ const s=Math.min((W-14)/dewHallWidth,(H-27)/CHH,1.9),box=canvas.getBoundingClientRect();
+ if(s<=0)return -1;
+ const x=(e.clientX-box.left-(W-dewHallWidth*s)/2)/s-dewEast,y=(e.clientY-box.top-(H-CHH*s)/2-8)/s;
+ return x>=253&&x<=280&&y>=243&&y<307?Math.min(7,Math.floor((y-243)/8)):-1;
+}
+function pianoButtonKey(e){
+ if(pianoBar.hidden)return -1;
+ const first=pianoButtons[0].getBoundingClientRect(),last=pianoButtons[7].getBoundingClientRect();
+ if(e.clientY<first.top||e.clientY>first.bottom||e.clientX<first.left||e.clientX>last.right)return -1;
+ return Math.min(7,Math.floor(8*(e.clientX-first.left)/(last.right-first.left)));
+}
+function bindPianoGlide(surface,keyAt){
+ let pointer=null,prev=-1;
+ const stop=e=>{if(pointer===e.pointerId){pointer=null;prev=-1}};
+ surface.addEventListener('pointerdown',e=>{
+   if(!pianoNearby()||pointer!==null||e.button!==0)return;
+   const i=keyAt(e);if(i<0)return;
+   e.preventDefault();e.stopImmediatePropagation();
+   pointer=e.pointerId;prev=i;surface.setPointerCapture(pointer);
+   playDewPiano(i);
+ },true);
+ surface.addEventListener('pointermove',e=>{
+   if(e.pointerId!==pointer)return;
+   if(!pianoNearby()){stop(e);return}
+   const i=keyAt(e);
+   if(i<0){prev=-1;return}
+   if(prev<0)playDewPiano(i);
+   else if(i!==prev){const dir=Math.sign(i-prev);let j=prev;while(j!==i){j+=dir;playDewPiano(j);}}
+   prev=i;
+ });
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(event,stop);
+}
+bindPianoGlide(canvas,pianoCanvasKey);
+bindPianoGlide(pianoBar,pianoButtonKey);
+// Pointer gestures play on contact; keyboard and assistive clicks still work.
+pianoBar.addEventListener('click',e=>{if(e.detail>0){e.preventDefault();e.stopImmediatePropagation();}},true);
 let regentMemoryVisit=0,regentMemoryDeep=false;
 const regentMemories=[
  'I always had to come down here for potatoes. I was so scared.',
@@ -1184,14 +1221,14 @@ function drawRegentLantern(p){
  rect(x-2,y-5,5,7,'#332833');rect(x-1,y-3,3,4,'#ffd985');rect(x-1,y-6,3,1,'#bc8b53');
 }
 
-const dewRacks=[itemBox(57,142,139,18),itemBox(57,195,139,18)];
-const dewPartition=[itemBox(20,250,114,13),itemBox(186,250,113,13)];
-const dewBoxes=[itemBox(29,93,22,21),itemBox(29,171,20,17),itemBox(258,173,29,24),itemBox(258,217,25,21)];
+const dewRacks=[itemBox(131,161,116,18),itemBox(131,223,116,18)];
+const dewPartition=[itemBox(97,30,10,65),itemBox(97,144,10,207)];
+const dewBoxes=[itemBox(115,56,20,18),itemBox(124,274,21,19),itemBox(264,181,23,21),itemBox(266,264,22,21)];
 const dewStorage=[
- {...itemBox(31,280,75,24),kind:'shelf'},
- {...itemBox(31,320,52,25),kind:'crate'},
- {...itemBox(223,272,60,25),kind:'trunks'},
- {...itemBox(226,316,53,29),kind:'furniture'}
+ {...itemBox(30,48,58,21),kind:'shelf'},
+ {...itemBox(30,185,32,25),kind:'crate'},
+ {...itemBox(34,254,48,25),kind:'trunks'},
+ {...itemBox(33,310,50,29),kind:'furniture'}
 ];
 let dewLantern=false,dewLanternStart=0;
 function drawDewProps(){
@@ -1207,7 +1244,7 @@ function drawDewProps(){
   for(const x of [r.x,r.x+r.w-3]){
    b(x,r.y-3,3,24,'#a7a29a');b(x-4,r.y+19,11,2,'#484953');
   }
-  for(let i=0;i<12;i++){
+  for(let i=0;i<11;i++){
    const x=r.x+8+i*10,y=r.y+4+(i*31+row)%4,hem=11+(i*7)%8;
    const colors=['#a18d81','#7a5961','#827f67','#766d87','#4f7180','#b39379','#7d716d'];
    ctx.beginPath();ctx.moveTo(x,y-2);ctx.lineTo(x+4,y+1);ctx.lineTo(x+8,y+2);ctx.lineTo(x+10,y+7);
@@ -1217,18 +1254,18 @@ function drawDewProps(){
   }
   b(r.x+1,r.y+1,r.w-2,1,'#c6b7a599');
  }
- // Plaster doorway and worn wood floor in the back room.
- b(26,263,268,88,'#584b45');
- for(let y=265;y<351;y+=9){b(27,y,266,1,'#342c34');for(let x=39+(y%2)*20;x<288;x+=42)b(x,y,1,8,'#3b3034');}
+ // Storeroom beneath the small kitchen, with the doorway facing the stairs.
+ b(26,31,71,320,'#584b45');
+ for(let y=34;y<351;y+=9){b(27,y,70,1,'#342c34');for(let x=38+y%2*21;x<94;x+=39)b(x,y,1,8,'#3b3034');}
  for(const q of dewPartition){
-   b(q.x,q.y+5,q.w,q.h+3,'#262731');b(q.x,q.y,q.w,q.h,'#74747a');b(q.x,q.y,q.w,2,'#a8a7a1');b(q.x,q.y+q.h-2,q.w,2,'#444651');
+   b(q.x+3,q.y,q.w,q.h,'#262731');b(q.x,q.y,q.w,q.h,'#74747a');b(q.x,q.y,2,q.h,'#a8a7a1');b(q.x+q.w-2,q.y,2,q.h,'#444651');
  }
- b(131,249,4,18,'#b5a28a');b(185,249,4,18,'#b5a28a');b(135,253,50,9,'#9b8268');
- label('STOREROOM',160,243,'#dfc3a4',9);
+ b(97,92,12,4,'#b5a28a');b(97,143,12,4,'#b5a28a');b(97,96,10,47,'#9b8268');
+ label('STOREROOM',64,89,'#dfc3a4',8);
  for(const [i,q] of dewStorage.entries()){
   box(q,['#725a49','#806451','#66534e','#6e5c52'][i]);
   if(q.kind==='shelf'){
-   for(let j=0;j<6;j++){b(q.x+5+j*11,q.y+5,7,10,['#b6a58a','#896f6b','#a7a17d'][j%3]);b(q.x+6+j*11,q.y+3,5,2,'#cec2a7');}
+   for(let j=0;j<Math.floor((q.w-5)/11);j++){b(q.x+5+j*11,q.y+5,7,10,['#b6a58a','#896f6b','#a7a17d'][j%3]);b(q.x+6+j*11,q.y+3,5,2,'#cec2a7');}
   }
   if(q.kind==='crate'){b(q.x+6,q.y+6,q.w-13,2,'#b39a7e');b(q.x+10,q.y+11,q.w-20,1,'#6c4747');}
   if(q.kind==='trunks'){b(q.x+4,q.y+6,q.w-8,2,'#342f3d');for(const x of [q.x+11,q.x+q.w-13]){b(x,q.y+3,3,q.h-7,'#b79a70');b(x-1,q.y+10,5,3,'#dfbd86');}}
@@ -1238,15 +1275,15 @@ function drawDewProps(){
   }
  }
  // Shade only the back room so the passage always remains legible.
- ctx.save();ctx.beginPath();ctx.rect(25,263,270,89);ctx.clip();
+ ctx.save();ctx.beginPath();ctx.rect(25,31,72,320);ctx.clip();
  if(dewLantern){
    const p=chapelPlayer,f=Math.min(1,(time-dewLanternStart)*3),r=57+f*44+Math.sin(time*13)*1.5;
    const shade=ctx.createRadialGradient(p.x+7,p.y+1,7,p.x+7,p.y+1,r);
    shade.addColorStop(0,'rgba(30,22,31,.04)');shade.addColorStop(.48,'rgba(23,19,30,.17)');shade.addColorStop(1,'rgba(11,14,22,.83)');
-   b(25,263,270,89,shade);
+   b(25,31,72,320,shade);
    const light=ctx.createRadialGradient(p.x+7,p.y+1,0,p.x+7,p.y+1,r*.75);
-   light.addColorStop(0,'#ffce7554');light.addColorStop(1,'transparent');b(25,263,270,89,light);
- }else b(25,263,270,89,'#10141cc8');
+   light.addColorStop(0,'#ffce7554');light.addColorStop(1,'transparent');b(25,31,72,320,light);
+ }else b(25,31,72,320,'#10141cc8');
  ctx.restore();
 }
 function drawLantern(p){
@@ -1258,14 +1295,36 @@ function drawLantern(p){
 function showDewBubble(line){
  dewBubble=line;dewBubbleUntil=time+5.5;$('dewBubble').textContent=line;
 }
-function goDewFloor(down){
- if(chapelFade||chapelMode||activeBuilding?.sign!==DEW)return;
- if(down&&!dewAteDonut){showDewBubble('It looks spooky down there. I’m getting a donut first.');return;}
- clearChapelInputs();dewBubbleUntil=0;
+function dewFloorFade(down){
  chapelFade={dewFloor:true,to:down,age:0,half:chapelReduced()?.035:.24,switched:false};
 }
+function goDewFloor(down){
+ if(chapelFade||chapelMode||dewTraversal||!isDew())return;
+ if(down&&!dewAteDonut){showDewBubble('It looks spooky down there. I’m getting a donut first.');return;}
+ clearChapelInputs();dewBubbleUntil=0;
+ if(down){dewTraversal={down,points:[dewWalkTop,dewLanding,dewWalkBottom],i:0,distance:0};}
+ else dewFloorFade(false);
+ chapelUI();
+}
+function advanceDewTraversal(dt){
+ const trip=dewTraversal,p=chapelPlayer,target=trip.points[trip.i];
+ const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy);
+ const pace=(trip.i===0&&trip.down?95:55)*(chapelReduced()?4:1);
+ const n=Math.min(d,dt*pace);
+ if(d>.001){p.x+=n/d*dx;p.y+=n/d*dy;p.a=Math.atan2(dy,dx);}
+ trip.distance+=n;
+ if(d<=dt*pace+.001){
+   Object.assign(p,target);
+   if(++trip.i===trip.points.length){
+     dewTraversal=null;
+     if(trip.down)dewFloorFade(true);
+     else {p.a=Math.PI/2;clearChapelInputs();}
+   }
+ }
+}
 function dewAtStairs(){
- return activeBuilding?.sign===DEW&&chapelPlayer.x>=229&&chapelPlayer.x<=284&&chapelPlayer.y>=104&&chapelPlayer.y<=125;
+ const {x,y}=chapelPlayer;
+ return isDew()&&(dewBelow?x>=216&&x<=238&&y>=98&&y<=135:x>=247+dewEast&&x<=283+dewEast&&y>=124&&y<=149);
 }
 function dewBubbleLayout(s,ox,oy){
  const el=$('dewBubble'),show=(activeBuilding?.sign===DEW||activeBuilding===regentHouse&&regentBelow)&&!!dewBubble&&time<dewBubbleUntil&&!chapelFade&&!chapelMode&&state==='playing';
@@ -1296,11 +1355,11 @@ function drawDewBasement(){
  }
  b(38,61,135,3,'#b0947b');b(41,63,130,1,'#312f32');
  b(169,61,4,39,'#a08370');b(169,99,12,4,'#a08370');
- const bulb=ctx.createRadialGradient(252,112,4,252,112,85);bulb.addColorStop(0,'#ffd48d60');bulb.addColorStop(1,'transparent');b(167,27,151,170,bulb);
- b(230,48,52,54,'#211f2b');
- for(let i=0;i<8;i++){b(234,51+i*6,44,5,['#dac499','#cdbb98','#bcab8f','#aa9b81','#9a8c75','#918477','#877c6e','#766d65'][i]);}
- b(231,49,3,52,'#e5cfab');b(278,49,3,52,'#ccb793');
- label('UPSTAIRS',255,44,'#e2c993',9);
+ const bulb=ctx.createRadialGradient(246,117,4,246,117,85);bulb.addColorStop(0,'#ffd48d60');bulb.addColorStop(1,'transparent');b(166,31,132,170,bulb);
+ b(244,92,53,50,'#211f2b');
+ for(let i=0;i<8;i++){b(247+i*6,97,5,40,['#817467','#938271','#a28e75','#b39c81','#baa88a','#c7b596','#d4c0a0','#dbc9ac'][i]);}
+ b(245,93,51,4,'#e5cfab');b(245,138,51,3,'#ccb793');
+ label('UPSTAIRS',269,84,'#e2c993',9);
  drawDewProps();
  const p=chapelPlayer;
  function oval(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()}
@@ -1314,8 +1373,10 @@ function drawCityRoom(){
  if(activeBuilding===regentHouse){drawRegent();return;}
  if(dewBelow){drawDewBasement();return;}
  rect(0,0,W,H,'#111416');
- const s=Math.min((W-14)/CHW,(H-27)/CHH,1.9); if(s<=0)return;
- ctx.save();ctx.translate((W-CHW*s)/2,(H-CHH*s)/2+8);ctx.scale(s,s);
+ const dew=isDew(),width=dew?dewHallWidth:CHW;
+ const s=Math.min((W-14)/width,(H-27)/CHH,1.9); if(s<=0)return;
+ const ox=(W-width*s)/2,oy=(H-CHH*s)/2+8;
+ ctx.save();ctx.translate(ox,oy);ctx.scale(s,s);
  const b=rect, g=shop(), k=g.kind, grain=k==='books'||k==='cafe';
  const oval=(x,y,rx,ry,c)=>{ctx.beginPath();ctx.fillStyle=c;ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()};
  const glow=(x,y,r,col)=>{const d=ctx.createRadialGradient(x,y,0,x,y,r);d.addColorStop(0,col);d.addColorStop(1,'transparent');b(x-r,y-r,r*2,r*2,d)};
@@ -1326,35 +1387,71 @@ function drawCityRoom(){
  function cups(x,y){oval(x,y+2,6,4,'#eadfbd');oval(x,y,4,3,'#fff1c8');oval(x,y,2.9,2.1,'#624333');}
  function donut(x,y){oval(x,y,5.6,4.2,'#c99663');oval(x,y,4.7,3.2,'#d58e8e');oval(x,y,1.55,1.22,'#5a4638');}
  function books(q){fixture(q,'#493126','#c5966a');for(let i=0;i<Math.floor((q.w-4)/7);i++){const c=['#b6765d','#b4bb82','#648b97','#ad8764','#9c789c','#c4af74'][i%6];b(q.x+3+i*7,q.y+5+i%2,5,q.h-10-i%3,c);b(q.x+3+i*7,q.y+8,5,1,'#f4dfba80');}}
- b(11,7,298,365,'#080b0d');b(15,12,290,352,g.wall);b(22,25,276,333,g.floor);
- for(let y=26;y<358;y+=grain?9:17)for(let x=22;x<297;x+=grain?38:18){
+ b(11,7,width-22,365,'#080b0d');b(15,12,width-30,352,g.wall);b(22,25,width-44,333,g.floor);
+ if(dew){
+   const planks=['#846754','#8c6c55','#856653','#806251','#92715a','#866957','#8b6c59'];
+   for(let row=0,y=28;y<357;y+=9,row++){
+     const offset=row%4*16;
+     for(let p=0,x=22-offset;x<width-22;x+=64,p++){
+       const left=Math.max(22,x),right=Math.min(width-22,x+63),h=Math.min(9,358-y);
+       b(left,y,right-left,h,planks[(row+3*p)%planks.length]);
+       b(left,y,right-left,1,'#593e3485');
+       if(right-left>23)b(left+8,y+3,Math.min(25,right-left-10),1,'#c9946d36');
+     }
+   }
+ }else for(let y=26;y<358;y+=grain?9:17)for(let x=22;x<297;x+=grain?38:18){
    b(x,y,Math.min(grain?38:18,298-x),1,'#211f243b');b(x+(y%2?7:0),y,1,grain?8:17,'#211f2436');
  }
- for(const x of [22,215]){
+ for(const x of dew?[96,222,349]:[22,215]){
    b(x+9,16,62,17,'#252a33');b(x+11,18,58,13,'#92aab6');b(x+38,18,2,13,'#374047');
    for(let i=0;i<8;i++){let y=(time*16+i*8)%11;b(x+14+i*6,19+y,1,2,'#d6ecf0aa')}
    glow(x+43,38,37,'#b3d9e02b');
  }
- label(activeBuilding.sign,160,37,g.ink,15);
+ label(activeBuilding.sign,width/2,37,g.ink,15);
  if(k==='cafe'&&activeBuilding.sign===DEW){
-  fixture(dewCounter,'#805941','#e0b684');personAt(103,50,'#586e69');
-  for(let i=0;i<5;i++){donut(49+i*12,65);if(i>1)cups(113+i*9,65);}
-  glow(251,183,74,'#ffce883e');
-  b(196,134,85,95,'#36283280');b(196,133,85,91,'#684746');b(198,135,81,80,'#886255');
-  for(let y=138;y<214;y+=8)b(200,y,77,1,'#bf9a7845');
-  b(197,215,83,7,'#bd8d68');b(197,221,83,3,'#3c2b30');
-  b(223,215,36,9,'#a18372');b(223,222,36,3,'#caa585');b(223,226,36,3,'#876f63');
-  b(201,138,8,70,'#793c46');b(267,138,8,70,'#793c46');
-  ctx.beginPath();ctx.moveTo(210,163);ctx.quadraticCurveTo(215,143,249,146);ctx.quadraticCurveTo(270,150,260,171);ctx.lineTo(251,183);ctx.lineTo(209,183);ctx.closePath();ctx.fillStyle='#30262d';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#c9a77e';ctx.stroke();
-  b(210,179,41,9,'#4b3740');b(212,181,37,5,'#fff0cf');for(let i=0;i<8;i++){
-    const x=212+i*4.625;if(i===pianoNote&&time<pianoLitUntil)b(x,181,4.5,5,'#e7aa5c');
-    if(i)b(x,181,1,3,'#30262d');
+  // Narrow kitchen and two open passages either side of the counter.
+  b(25,27,48,327,'#7c6a5e');
+  for(let y=29;y<354;y+=12)for(let x=25;x<73;x+=12){
+    b(x,y,Math.min(12,73-x),Math.min(12,353-y),(x+y)%24?'#8b786d':'#948377');
+    b(x,y,Math.min(12,73-x),1,'#65594f80');
   }
-  fixture(itemBox(220,196,22,8),'#533b3d','#9e766c');
-  fixture(dewStairs,'#b7a289','#f4e3bc');
-  for(let i=0;i<8;i++){b(235,55+i*7,42,6,['#e8d8ba','#dbc8a8','#cfbc9c','#c2ad91','#ac997f','#95836e','#7f7165','#6a605b'][i]);b(235,61+i*7,42,1,'#574f48');}
-  b(231,49,4,65,'#f7e4bd');b(278,49,3,65,'#e9d7b3');
-  label('BASEMENT',256,45,'#f2d9b1',8);
+  for(const q of dewKitchen.slice(0,3)){
+    b(q.x+4,q.y,q.w,q.h,'#412c29a0');b(q.x,q.y,q.w,q.h,'#a2866c');b(q.x+1,q.y,2,q.h,'#d9b892');
+  }
+  b(73,151,8,45,'#a48a6d');b(73,271,8,44,'#a48a6d');
+  for(const y of [151,193,271,312])b(71,y,12,3,'#e2c29a');
+  for(const q of dewKitchen.slice(3))fixture(q,'#4d4645','#b9a08a');
+  b(28,78,17,19,'#a5a6a1');b(30,80,13,14,'#636969');b(32,79,3,2,'#c1c6bc');
+  b(28,112,17,20,'#b2a294');for(const y of [117,125]){oval(33,y,3,3,'#383439');oval(40,y,3,3,'#383439');}
+  b(27,290,17,26,'#d4c9ad');b(27,300,17,1,'#76665d');b(40,293,2,5,'#8d7d6b');
+  label('KITCHEN',47,45,'#fcdfb1',8);
+  fixture(dewCounter,'#805941','#e0b684');glow(99,233,37,'#ffc97b31');
+  personAt(64,227,'#586e69');cups(89,221);cups(89,231);donut(88,242);donut(93,251);
+  label('COFFEE & DONUTS',119,196,'#f4ca96',8);
+  // Right-hand fixtures retain their proportions in the wider room.
+  ctx.save();ctx.translate(dewEast,0);
+  const st=itemBox(dewStage.x-dewEast,dewStage.y,dewStage.w,dewStage.h);
+  glow(255,275,67,'#ffce883d');
+  b(st.x,st.y,st.w,st.h,'#624144');b(st.x+5,st.y+3,st.w-8,st.h-8,'#886255');
+  for(let y=st.y+8;y<st.y+st.h-5;y+=8)b(st.x+7,y,st.w-10,1,'#bf9a7845');
+  for(const q of dewStageRails)fixture({...q,x:q.x-dewEast},'#793c46','#a56565');
+  for(let i=0;i<3;i++)b(211+i*3,247,2,55,['#7d574b','#a57a61','#c49b75'][i]);
+  b(257,241,31,68,'#281e28');b(263,244,24,61,'#44343b');
+  b(285,246,2,57,'#b5957c');b(263,246,2,57,'#695052');
+  for(let i=0;i<8;i++){
+    const y=243+i*8;
+    b(255,y,10,7,i===pianoNote&&time<pianoLitUntil?'#f2ad62':'#fff0cf');
+    if(i<7&&i!==2&&i!==6)b(260,y+5,6,3,'#30262d');
+  }
+  fixture(itemBox(240,263,9,20),'#604448','#9e766c');
+  // Cream stairwell, first flight straight ahead, then left across the landing.
+  b(223,47,68,73,'#332b2c');b(225,49,64,36,'#ac987e');
+  b(249,51,39,33,'#d9c3a0');b(248,83,38,35,'#9f8d77');
+  for(let i=0;i<7;i++){b(248,83+i*5,38,4,['#b39c7c','#bca585','#c8b18d','#cfb997','#dac5a4','#e6d1b1','#efddbe'][i]);}
+  for(let i=0;i<5;i++)b(225+i*5,51,4,32,['#827461','#998770','#ab9679','#bfa98a','#cdb897'][i]);
+  b(225,47,66,4,'#f2e1c0');b(287,49,4,71,'#e8d2ae');b(245,84,3,36,'#e7d0ac');
+  b(225,84,24,3,'#d9c19e');label('BASEMENT',254,43,'#f2d9b1',8);
+  ctx.restore();
   for(const q of dewTables){
    const x=q.x+q.w/2,y=q.y+q.h/2;
    oval(x,y+4,24,18,'#3e292b99');oval(x,y,23,17,'#ad8161');
@@ -1401,14 +1498,23 @@ function drawCityRoom(){
   }
   personAt(161,47,k==='pharmacy'?'#b8c5be':'#678370');
  }
- glow(42,105,39,'#ffd08937');glow(269,284,36,'#ffd0892b');
- b(125,332,70,24,'#534e45');b(131,336,58,16,'#8e7661');b(130,355,60,7,'#ac9273');
- for(let x=139;x<187;x+=10)b(x,340,1,11,'#c7ae9358');
+ glow(42,105,39,'#ffd08937');glow(width-51,284,36,'#ffd0892b');
+ const doorX=indoorDoorX();
+ b(doorX-35,332,70,24,'#534e45');b(doorX-29,336,58,16,'#8e7661');b(doorX-30,355,60,7,'#ac9273');
+ for(let x=doorX-21;x<doorX+27;x+=10)b(x,340,1,11,'#c7ae9358');
  const p=chapelPlayer;
  if(roomSeat)personAt(roomSeat.x+roomSeat.w/2,roomSeat.y+roomSeat.h+4,'#477787');
- else {personAt(p.x,p.y,'#477787');oval(p.x+2*Math.cos(p.a),p.y-5+2*Math.sin(p.a),3.6,2.8,'#23333c');}
+ else {
+   ctx.save();
+   if(dewTraversal){
+     const depth=Math.max(0,Math.min(1,((126-p.y)+Math.max(0,266+dewEast-p.x))/100));
+     ctx.translate(p.x,p.y+depth*3+Math.sin(dewTraversal.distance*.32)*.95);
+     ctx.scale(1-depth*.28,1-depth*.28);ctx.translate(-p.x,-p.y);
+   }
+   personAt(p.x,p.y,'#477787');oval(p.x+2*Math.cos(p.a),p.y-5+2*Math.sin(p.a),3.6,2.8,'#23333c');ctx.restore();
+ }
  ctx.restore();
- dewBubbleLayout(s,(W-CHW*s)/2,(H-CHH*s)/2+8);
+ dewBubbleLayout(s,ox,oy);
 }
 
 function sanctuaryMovement(){
@@ -1471,7 +1577,7 @@ function clearChapelInputs(){
 }
 function resetChapel(){
  clearChurchExchange();
- chapelActive=false;chapelFade=null;chapelSeated=null;chapelExitTime=0;chapelLit=[];chapelPending=[];activeBuilding=arrivalDoor=nearDoor=missionRoom=roomOrder=roomSeat=null;dewBelow=dewAteDonut=dewStairNudged=regentBelow=false;dewBubbleUntil=0;
+ dewTraversal=null;chapelActive=false;chapelFade=null;chapelSeated=null;chapelExitTime=0;chapelLit=[];chapelPending=[];activeBuilding=arrivalDoor=nearDoor=missionRoom=roomOrder=roomSeat=null;dewBelow=dewAteDonut=dewStairNudged=regentBelow=false;dewBubbleUntil=0;
  chapelPlayer.x=160;chapelPlayer.y=343;chapelPlayer.a=-Math.PI/2;
  closeChapelDialog(false);chapelUI();
 }
@@ -1496,13 +1602,13 @@ function chapelUI(){
  if(!show||(activeBuilding?.sign!==DEW&&!(activeBuilding===regentHouse&&regentBelow)))$('dewBubble').hidden=true;
  $('chapelEdit').hidden=activeBuilding!==church;
  $('missionView').hidden=activeBuilding===church||dewBelow||regentBelow;
- $('missionView').disabled=!!chapelFade||!!chapelMode;
+ $('missionView').disabled=!!chapelFade||!!chapelMode||!!dewTraversal;
  const kind=chapelOptions().kind;
  const title={exit:'Step outside',candles:'Light candles',sit:'Sit in pew',stand:'Stand up',priest:'Speak with the priest',shopMain:activeBuilding===church?'':shop().purpose,shopSeat:'Sit at a table',shopStand:'Stand up',stationNear:'View Station',dewStairs:dewBelow?'Go upstairs':'Go downstairs',regentStairs:regentBelow?'Go upstairs':'Go downstairs',piano:pianoOpen?'Close piano keys':'Play piano'}[kind];
  const action=$('chapelAction');
  if(chapelPrompt!==title){chapelPrompt=title;action.textContent=title||'Look around'}
- action.disabled=!title||!!chapelFade||!!chapelMode;
- $('chapelExit').disabled=!!chapelFade||!!chapelMode;
+ action.disabled=!title||!!chapelFade||!!chapelMode||!!dewTraversal;
+ $('chapelExit').disabled=!!chapelFade||!!chapelMode||!!dewTraversal;
 }
 function chapelOptions(){
  const {x,y}=chapelPlayer;
@@ -1512,7 +1618,7 @@ function chapelOptions(){
  if(dewBelow)return {kind:dewAtStairs()?'dewStairs':''};
  if(activeBuilding===regentHouse&&regentNearStair())return {kind:'regentStairs'};
  if(regentBelow)return {kind:''};
- if(Math.abs(x-160)<37&&y>327)return {kind:'exit'};
+ if(Math.abs(x-indoorDoorX())<37&&y>327)return {kind:'exit'};
  if(activeBuilding===regentHouse)return {kind:''};
  if(activeBuilding!==church)return cityRoomAction(x,y);
  if(Math.hypot(x-263,y-110)<32||Math.hypot(x-222,y-86)<18)return {kind:'candles'};
@@ -1527,7 +1633,7 @@ function chapelOptions(){
  return closest?{kind:'sit',row:closest}:{kind:''};
 }
 function startChapelFade(to,door=nearDoor,mission=false){
- if(chapelFade||(to&&!door))return;
+ if(chapelFade||dewTraversal||(to&&!door))return;
  clearChurchExchange();clearChapelInputs();
  chapelFade={to,door,mission,age:0,half:chapelReduced()?.035:.24,switched:false};
  chapelUI();
@@ -1544,12 +1650,17 @@ function chapelTick(dt){
        chapelUI();
      }else if(f.dewFloor){
        f.switched=true;dewBelow=f.to;dewLantern=false;
-       Object.assign(chapelPlayer,{x:254,y:120,a:Math.PI/2});
-       if(dewBelow)showDewBubble('I wonder what used to be down here.');
+       if(dewBelow){
+         Object.assign(chapelPlayer,{...dewBelowEntry,a:Math.PI});
+         showDewBubble('I wonder what used to be down here.');
+       }else{
+         Object.assign(chapelPlayer,{...dewWalkBottom,a:0});
+         dewTraversal={down:false,points:[dewLanding,dewWalkTop,{x:266+dewEast,y:140}],i:0,distance:0};
+       }
        chapelUI();
      }else{
      f.switched=true;chapelActive=f.to;chapelSeated=null;
-     if(f.to){arrivalDoor=f.door;activeBuilding=f.door.b;roomSeat=roomOrder=null;dewBelow=dewAteDonut=dewStairNudged=false;dewBubbleUntil=0;Object.assign(chapelPlayer,{...chapelDoor,y:343,a:-Math.PI/2});}
+     if(f.to){arrivalDoor=f.door;activeBuilding=f.door.b;roomSeat=roomOrder=null;dewBelow=dewAteDonut=dewStairNudged=false;dewBubbleUntil=0;Object.assign(chapelPlayer,{...chapelDoor,x:indoorDoorX(),y:343,a:-Math.PI/2});}
      else {
        const d=arrivalDoor, shift=f.mission?-20:24;
        P.x=d.x+d.dx*shift;P.y=d.y+d.dy*shift;P.a=Math.atan2(d.dy,d.dx);
@@ -1563,17 +1674,18 @@ function chapelTick(dt){
    return;
  }
  if(chapelActive){
+   if(dewTraversal){advanceDewTraversal(dt);chapelUI();return;}
    if(!chapelMode){
      const [dx,dy]=sanctuaryMovement();
      if(!chapelSeated&&!roomSeat&&(dx||dy)){
         const c=chapelPlayer,r=7, walls=roomFurniture();
-        if(dewAtStairs()&&c.y<=116&&dy<-.2){
+        if(dewAtStairs()&&(dewBelow?dx>.2&&c.x>=229:c.y<=130&&dy<-.2)){
           if(dewBelow||dewAteDonut){goDewFloor(!dewBelow);return;}
           if(!dewStairNudged){goDewFloor(true);dewStairNudged=true;}
         }else if(!dewAtStairs()||dy>=0)dewStairNudged=false;
-        if(!dewBelow&&!regentBelow&&dy>.15&&c.y>=352&&Math.abs(c.x-160)<29){startChapelFade(false);return;}
+        if(!dewBelow&&!regentBelow&&dy>.15&&c.y>=352&&Math.abs(c.x-indoorDoorX())<29){startChapelFade(false);return;}
         if(regentNearStair()&&c.x<=85&&dx<-.2){goRegentFloor();return;}
-        const free=(x,y)=>x>=27&&x<=293&&y>=26&&y<=357&&!walls.some(b=>circleTouchesBox(x,y,r,b.x,b.y,b.w,b.h));
+        const free=(x,y)=>x>=27&&x<=(isDew()&&!dewBelow?dewHallWidth-27:293)&&y>=26&&y<=357&&!walls.some(b=>circleTouchesBox(x,y,r,b.x,b.y,b.w,b.h));
         const nx=c.x+dx*118*dt, ny=c.y+dy*118*dt;
         if(free(nx,c.y))c.x=nx;
         if(free(c.x,ny))c.y=ny;
@@ -1582,8 +1694,8 @@ function chapelTick(dt){
           regentMemoryDeep=true;showDewBubble(regentMemories[((regentMemoryVisit-1)%2)*2+1]);
         }
         if(dewBelow){
-          if(!dewLantern&&c.y>=270){dewLantern=true;dewLanternStart=time;showDewBubble('Let’s get a little light in here.');}
-          if(dewLantern&&c.y<257)dewLantern=false;
+          if(!dewLantern&&c.x<96){dewLantern=true;dewLanternStart=time;showDewBubble('Let’s get a little light in here.');}
+          if(dewLantern&&c.x>106)dewLantern=false;
         }
      }
    }
@@ -1594,7 +1706,7 @@ function chapelTick(dt){
  const d=pickDoor(true);if(d)startChapelFade(true,d);
 }
 function chapelInteract(){
- if(!chapelActive||chapelFade||chapelMode||state!=='playing')return;
+ if(!chapelActive||chapelFade||dewTraversal||chapelMode||state!=='playing')return;
  const {kind,row,station}=chapelOptions();
  if(kind==='exit')startChapelFade(false);
  if(kind==='candles')openChapelDialog('candles');
@@ -1955,7 +2067,7 @@ document.addEventListener('pointerdown',event=>{
    if(event.pointerType==='mouse'||event.target.closest('button,#overlay,#hud,#chapelDialog'))return;
 
  }
- if(state!=='playing'||chapelMode||chapelFade)return;
+ if(state!=='playing'||chapelMode||chapelFade||dewTraversal)return;
  // A new deliberate pad press recovers a stale touch left by mobile Safari.
  if(stickID!==null)resetMovement();
  event.preventDefault();initSound();mouse=null;stickID=event.pointerId;
