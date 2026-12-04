@@ -36,3 +36,12 @@ The priest remains behind the altar, offset from the stained glass. His conversa
 Enter left of centre and order near the coffee and donut counter beside the kitchen. Walk onto the stage from the main room and tap or glide along the piano keys; the on-screen key row supports gliding too. For the stairs, have a donut, then walk into the stair opening at the back right. Watch the character descend and turn at the landing before the basement fades in. Continue left to the storeroom under the kitchen; the lantern comes on when you enter. Walk right into the basement staircase to go back up.
 
 The Wide Hall edition widens the Inn’s main room while retaining the proportions and sounds of the piano and the existing basement.
+
+## Regent basement playtest
+Take the stairs off the kitchen. Explore the cellar with your lantern: the brick chimney, furnace, white jugs, potatoes and canning jars, plus the low wall and sewer grate. The storm door now opens into the backyard. Take the same stairs back to the kitchen.
+
+## Regent 1970s
+The deeper main-floor rooms follow the revised layout. The camera follows you from the yellow-carpeted porch through the white-shag living and dining rooms to the red linoleum kitchen and bedrooms. The right bedroom has a door to the backyard. Look behind the boxes by the old mattress in the cellar for a childhood memory.
+
+## Regent backyard
+In this edition, both the bedroom door and basement storm doors connect to the backyard. The shed has a side door. Walk up beside the Dodge and choose Sit in the Dodge for the dashboard view. In the far corner near the rhubarb, use Dig by the rhubarb, then Open the metal box. Look around the yard for memories.
