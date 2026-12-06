@@ -45,3 +45,18 @@ The deeper main-floor rooms follow the revised layout. The camera follows you fr
 
 ## Regent backyard
 In this edition, both the bedroom door and basement storm doors connect to the backyard. The shed has a side door. Walk up beside the Dodge and choose Sit in the Dodge for the dashboard view. In the far corner near the rhubarb, use Dig by the rhubarb, then Open the metal box. Look around the yard for memories.
+
+## Saint Andrew’s carved Stations
+Open one of the fourteen Stations of the Cross to inspect its warm ivory relief, carved columns, arched border, Roman numeral crest, and engraved plaque. The frame is modelled on a photo of a Station at Saint Andrew’s; the distinct scenes are original interpretations, not photographs of the individual church carvings. Previous and Next let you browse without leaving the close-up.
+
+## Original Stations photo-reference edition
+All fourteen Stations now use the photographed reliefs from Saint Andrew’s inside taller, warm-ivory game frames. The titles follow the plaques. The photo assets are embedded, so the Station close-ups also work offline.
+
+The Ivory Reliefs edition isolates each photographed carving from its old photograph border and refits it into the tall game niche.
+
+## View from the balcony
+Inside Saint Andrew’s, choose View from the balcony. The first-person window starts on the altar and uses the original church illustration as a panorama. Use the eight-direction pad or keyboard arrows to look. Centre view recentres on the altar, Wider view shows the full illustration, and Back to church returns you to your original spot.
+
+The Calm Balcony edition uses a deliberately slow pan and preserves the illustration’s original geometry at every angle.
+
+The Balcony Window edition uses a closer field of view that fills the space between the title and controls, especially in portrait. Wider view still shows the whole church.
