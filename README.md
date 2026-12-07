@@ -60,6 +60,3 @@ Inside Saint Andrew’s, choose View from the balcony. The first-person window s
 The Calm Balcony edition uses a deliberately slow pan and preserves the illustration’s original geometry at every angle.
 
 The Balcony Window edition uses a closer field of view that fills the space between the title and controls, especially in portrait. Wider view still shows the whole church.
-
-## Marina Park
-The dirt paths loop around the city. Follow the McVicar Creek signs on the north side to the wooden bridge, rowboat, and fishing spots. Use F to fish and B to board or step ashore on a keyboard, or use the prompts on screen.
